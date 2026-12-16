@@ -1,5 +1,9 @@
 using DungeonAdventure.Core;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
+using UnityEngine.InputSystem.OnScreen;
 
 namespace DungeonAdventure.UI
 {
@@ -13,8 +17,11 @@ namespace DungeonAdventure.UI
         [SerializeField] private GameObject interactButton;
         [SerializeField] private RectTransform joystickKnob;
 
+        private OnScreenStick stick;
+
         private void Awake()
         {
+            stick = joystickKnob.GetComponent<OnScreenStick>();
             interactButton.SetActive(false);
         }
 
@@ -29,6 +36,37 @@ namespace DungeonAdventure.UI
         private void OnDisable()
         {
             promptChanged.Raised -= OnPromptChanged;
+        }
+
+        private void Update()
+        {
+            // Khi chuột hoặc bút chen vào, EventSystem bỏ ngón tay đang giữ mà không gửi sự kiện nhấc tay,
+            // joystick sẽ kẹt ở hướng cũ. Không còn gì chạm màn hình thì phải thả joystick.
+            if (joystickKnob.anchoredPosition != Vector2.zero && !IsAnythingPressed())
+            {
+                stick.OnPointerUp(new PointerEventData(EventSystem.current));
+            }
+        }
+
+        private static bool IsAnythingPressed()
+        {
+            if (Mouse.current != null && Mouse.current.leftButton.isPressed || Pen.current != null && Pen.current.tip.isPressed)
+            {
+                return true;
+            }
+
+            if (Touchscreen.current != null)
+            {
+                foreach (TouchControl touch in Touchscreen.current.touches)
+                {
+                    if (touch.press.isPressed)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
         }
 
         private void OnPromptChanged(string prompt)

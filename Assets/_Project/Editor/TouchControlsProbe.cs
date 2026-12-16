@@ -28,7 +28,8 @@ namespace DungeonAdventure.EditorTools
     internal static class TouchControlsProbe
     {
         private const string Report = "touch";
-        private const double Timeout = 90d;
+        private const double Timeout = 120d;
+        private const int Rounds = 12;
 
         private static IEnumerator<double> steps;
         private static Touchscreen screen;
@@ -36,6 +37,7 @@ namespace DungeonAdventure.EditorTools
         private static double resumeAt;
         private static double startedAt;
         private static int attacks;
+        private static string playerView;
         private static int failures;
         private static InputSettings.EditorInputBehaviorInPlayMode oldEditorBehavior;
 
@@ -92,6 +94,7 @@ namespace DungeonAdventure.EditorTools
         {
             EditorReport.Line(Report, result);
             EditorApplication.update -= Tick;
+            InputSystem.onAfterUpdate -= RecordPlayerView;
             DataBuilder.Input.AttackPressed -= CountAttack;
             if (screen != null)
             {
@@ -112,6 +115,16 @@ namespace DungeonAdventure.EditorTools
             SaveFileGuard.Restore();
         }
 
+        /// <summary>Ghi lại điều game thật sự nhận được, vì Editor giữ một bản trạng thái thiết bị riêng.</summary>
+        private static void RecordPlayerView()
+        {
+            if (screen != null && InputState.currentUpdateType == InputUpdateType.Dynamic)
+            {
+                playerView = string.Join(" ", screen.touches.Where(touch => touch.touchId.ReadValue() != 0)
+                    .Select(touch => $"ngón {touch.touchId.ReadValue()}={touch.phase.ReadValue()}"));
+            }
+        }
+
         private static void CountAttack() => attacks++;
 
         private static IEnumerator<double> Scenario()
@@ -120,6 +133,7 @@ namespace DungeonAdventure.EditorTools
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
             screen = InputSystem.AddDevice<Touchscreen>("ProbeTouchscreen");
+            InputSystem.onAfterUpdate += RecordPlayerView;
             mouse = Mouse.current;
             if (mouse != null)
             {
@@ -191,23 +205,49 @@ namespace DungeonAdventure.EditorTools
                 Check(Vector2.Dot(travel, direction) > 0.5f && still && KnobCentered(knob), $"joystick hướng {direction}: đi {travel}, thả tay thì dừng");
             }
 
-            // Hai ngón cùng lúc: tay trái giữ joystick, tay phải đánh.
+            // Hai ngón cùng lúc: tay trái giữ joystick, tay phải đánh. Lặp nhiều lần vì lỗi kẹt joystick chỉ thỉnh thoảng mới gặp.
+            for (int round = 1; round <= Rounds; round++)
+            {
+                Vector2 side = round % 2 == 0 ? Vector2.left : Vector2.right;
+                Touch(1, TouchPhase.Began, center);
+                yield return 0.1d;
+                Touch(1, TouchPhase.Moved, center + side * reach);
+                yield return 0.15d;
+                attacks = 0;
+                foreach (double wait in Tap("Attack", 2))
+                {
+                    yield return wait;
+                }
+
+                Check(attacks == 1 && !KnobCentered(knob), $"lần {round}: vừa giữ joystick vừa đánh (số lần đánh {attacks}) | {playerView}");
+                if (round == 1)
+                {
+                    ScreenCapture.CaptureScreenshot(Path.Combine(EditorReport.FolderPath, "touch-2-move.png"));
+                    yield return 0.3d;
+                }
+
+                Touch(1, TouchPhase.Ended, center + side * reach);
+                yield return 0.3d;
+                Check(KnobCentered(knob), $"lần {round}: thả tay thì joystick về giữa | {playerView}");
+            }
+
+            // Chuột chen vào khi đang giữ joystick: EventSystem bỏ ngón tay mà không báo nhấc tay.
+            Mouse intruder = InputSystem.AddDevice<Mouse>("ProbeMouse");
             Touch(1, TouchPhase.Began, center);
             yield return 0.1d;
             Touch(1, TouchPhase.Moved, center + Vector2.right * reach);
             yield return 0.2d;
-            attacks = 0;
-            foreach (double wait in Tap("Attack", 2))
+            for (int i = 0; i < 4; i++)
             {
-                yield return wait;
+                InputSystem.QueueStateEvent(intruder, new MouseState { position = new Vector2(900f + i * 15f, 500f), delta = new Vector2(15f, 0f) });
+                yield return 0.05d;
             }
 
-            Check(attacks == 1 && !KnobCentered(knob), $"vừa giữ joystick vừa đánh (số lần đánh {attacks})");
-            ScreenCapture.CaptureScreenshot(Path.Combine(EditorReport.FolderPath, "touch-2-move.png"));
-            yield return 0.3d;
             Touch(1, TouchPhase.Ended, center + Vector2.right * reach);
-            yield return 0.5d;
-            Check(KnobCentered(knob), "thả joystick sau khi dùng hai ngón");
+            yield return 0.3d;
+            Check(KnobCentered(knob), $"chuột chen vào khi giữ joystick, thả tay vẫn về giữa | {playerView}");
+            InputSystem.RemoveDevice(intruder);
+            yield return 0.2d;
 
             // Mở túi đồ khi ngón tay còn giữ joystick: quay lại thì nhân vật phải đứng yên.
             Touch(1, TouchPhase.Began, center);
