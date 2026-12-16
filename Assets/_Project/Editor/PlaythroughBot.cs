@@ -49,6 +49,7 @@ namespace DungeonAdventure.EditorTools
         private static bool bossShotTaken;
         private static Vector2 lastPosition;
         private static Vector2 stick;
+        private static Vector2 lastStick;
         private static GamepadButton? button;
         private static EnemyController fightTarget;
         private static ItemPickup pickupTarget;
@@ -75,6 +76,13 @@ namespace DungeonAdventure.EditorTools
         private static void Hook()
         {
             EditorApplication.update += Tick;
+            EditorApplication.focusChanged += focused =>
+            {
+                if (running)
+                {
+                    Log(focused ? "(Unity nhận tiêu điểm)" : "(Unity mất tiêu điểm)");
+                }
+            };
             Application.logMessageReceived += (message, _, type) =>
             {
                 if (running && type != LogType.Log)
@@ -202,6 +210,14 @@ namespace DungeonAdventure.EditorTools
                 return;
             }
 
+            if (EditorApplication.timeSinceStartup - stuckSince > 1.5d && EditorApplication.timeSinceStartup % 1d < 0.1d)
+            {
+                // Đổi cửa sổ làm Input System xóa trạng thái nút. Cần giữ nguyên giá trị thì không có gì để nhận lại,
+                // nên nhả ra rồi đẩy lại như người chơi vẫn làm.
+                stick = Vector2.zero;
+            }
+
+            lastStick = stick;
             var state = new GamepadState { leftStick = stick };
             InputSystem.QueueStateEvent(pad, button.HasValue ? state.WithButton(button.Value) : state);
         }
@@ -656,7 +672,7 @@ namespace DungeonAdventure.EditorTools
             }
             else if (EditorApplication.timeSinceStartup - stuckSince > 12d)
             {
-                Log($"STUCK tại {position} trong {sceneName}");
+                Log($"STUCK tại {position} trong {sceneName} | {Describe(position)}");
                 Shot("stuck");
                 foreach (Component item in All<ItemPickup>().Cast<Component>().Concat(All<Chest>()).Concat(All<SavePoint>()))
                 {
@@ -670,6 +686,19 @@ namespace DungeonAdventure.EditorTools
                 pickupTarget = null;
                 stuckSince = EditorApplication.timeSinceStartup;
             }
+        }
+
+        /// <summary>Trạng thái lúc kẹt, đủ để phân biệt bot chọn sai mục tiêu với nhân vật bị khóa điều khiển.</summary>
+        private static string Describe(Vector2 position)
+        {
+            PlayerCharacter player = All<PlayerCharacter>().First();
+            var movement = player.GetComponent<PlayerMovement>();
+            var combat = player.GetComponent<PlayerCombat>();
+            string fight = fightTarget != null ? $"{fightTarget.name} {fightTarget.Movement.Position} hp={fightTarget.Health.Current}" : "-";
+            string pickup = pickupTarget != null ? $"{pickupTarget.name} {pickupTarget.transform.position}" : "-";
+            string near = string.Join(", ", All<Collider2D>().Where(item => Vector2.Distance(item.ClosestPoint(position), position) < 0.8f).Select(item => item.transform.root.name + "/" + item.name));
+            return $"CanMove={movement.CanMove} busy={combat.IsBusy} speed={movement.Speed} timeScale={Time.timeScale} stick={lastStick} pad={pad.enabled} " +
+                   $"fight={fight} pickup={pickup} path={Path.Count} near=[{near}]";
         }
 
         private static bool Usable(Component item) => !Unreachable.Contains(item.name);

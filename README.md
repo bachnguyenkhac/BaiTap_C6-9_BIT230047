@@ -25,7 +25,7 @@ Game 2D top-down dungeon crawler làm bằng Unity 6 và C#, chạy trên Window
 - 3 tầng hầm ngục, 4 loại quái (Slime, Goblin, Skeleton, Mage) và Boss Chúa Ngục có 2 giai đoạn.
 - Đánh thường, kỹ năng Chém xoáy, lên cấp, trang bị, nâng cấp bằng vàng ở bàn thờ.
 - Rương, chìa khóa, cửa khóa, bẫy gai, bẫy tên, tinh thể lưu game.
-- Game tự lưu khi vào màn mới. File lưu là `save.json` trong `Application.persistentDataPath`.
+- Game tự lưu khi vào màn mới và khi dùng tinh thể lưu. File lưu là `save.json` trong `Application.persistentDataPath`.
 
 ## Cấu trúc (`Assets/_Project`)
 
@@ -41,8 +41,13 @@ Các hệ thống trao đổi qua kênh sự kiện (ScriptableObject), không d
 ## Công cụ trong menu Dungeon Adventure
 
 - **Test > Unit tests and full playthrough**: chạy unit test rồi cho bot chơi từ đầu đến khi thắng. Kết quả ở `Logs/DungeonAdventure/playthrough.txt`.
+- **Test > Touch controls**: dùng ngón tay ảo chạm thử joystick và mọi nút cảm ứng ở tỉ lệ màn hình 20:9. Kết quả ở `Logs/DungeonAdventure/touch.txt`.
 - **Build Windows**, **Build Android APK**: xuất bản vào thư mục `Builds`.
 - **Rebuild all content**: dựng lại Prefab, dữ liệu và Scene từ code. Lệnh này **ghi đè chỉnh sửa tay** trong các Prefab và Scene đó.
+
+## Cài bản Android
+
+File `Builds/Android/DungeonAdventure.apk` cần Android 8.0 trở lên, máy 64-bit (ARM64). Trên trình giả lập, kéo file APK thả vào cửa sổ giả lập để cài.
 
 ## Hình và âm thanh
 

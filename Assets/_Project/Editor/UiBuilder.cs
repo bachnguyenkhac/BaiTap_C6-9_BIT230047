@@ -74,7 +74,7 @@ namespace DungeonAdventure.EditorTools
             Button settings = UiFactory.Button("SettingsButton", root, Center, "Cài đặt", new Vector2(0f, -130f), size);
             UiFactory.Button("QuitButton", root, Center, "Thoát", new Vector2(0f, -245f), size).Raises("QuitRequested");
             Text(Rect("Hint", root, Bottom, new Vector2(0f, 36f), new Vector2(1700f, 50f)),
-                "WASD di chuyển   J đánh   K chém xoáy   1, 2 uống thuốc   E tương tác   I túi đồ   Esc tạm dừng", 28f, new Color(0.94f, 0.9f, 0.82f, 0.75f));
+                "WASD di chuyển   J đánh   K chém xoáy   1, 2 uống thuốc   E tương tác   I túi đồ   Esc tạm dừng", 28f, new Color(0.94f, 0.9f, 0.82f, 0.75f)).gameObject.AddComponent<DesktopOnly>();
 
             GameObject settingsPanel = BuildSettings(root);
             settingsPanel.SetActive(false);
@@ -139,7 +139,7 @@ namespace DungeonAdventure.EditorTools
             cooldown.fillOrigin = (int)UnityEngine.UI.Image.Origin360.Top;
             cooldown.fillClockwise = false;
             cooldown.fillAmount = 0f;
-            Text(Rect("Hotkey", slot, TopLeft, new Vector2(10f, -4f), new Vector2(40f, 34f)), hotkey, 24f, Gold, TextAlignmentOptions.TopLeft, true);
+            Text(Rect("Hotkey", slot, TopLeft, new Vector2(10f, -4f), new Vector2(40f, 34f)), hotkey, 24f, Gold, TextAlignmentOptions.TopLeft, true).gameObject.AddComponent<DesktopOnly>();
             return Text(Rect("Count", slot, new Vector2(1f, 0f), new Vector2(-10f, 4f), new Vector2(60f, 38f)), "0", 30f, Color.white, TextAlignmentOptions.BottomRight, true);
         }
 
@@ -163,7 +163,7 @@ namespace DungeonAdventure.EditorTools
             TouchButton("ManaPotion", root, "Icon_ManaPotion", new Vector2(-90f, 295f), 130f, "<Gamepad>/rightShoulder");
             GameObject interact = TouchButton("Interact", root, "Icon_Interact", new Vector2(-470f, 60f), 150f, "<Gamepad>/buttonSouth");
 
-            Inspector.Set(root.gameObject.AddComponent<TouchControls>(), "promptChanged", Event<StringEventChannel>("PromptChanged"), "interactButton", interact);
+            Inspector.Set(root.gameObject.AddComponent<TouchControls>(), "promptChanged", Event<StringEventChannel>("PromptChanged"), "interactButton", interact, "joystickKnob", knob);
             return root.gameObject;
         }
 
