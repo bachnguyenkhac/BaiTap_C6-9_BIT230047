@@ -8,6 +8,9 @@ namespace DungeonAdventure.Enemy
     /// <summary>Đánh xa: niệm phép rồi bắn một viên đạn về phía người chơi.</summary>
     public sealed class RangedAttack : MonoBehaviour, IEnemyAttack
     {
+        // Thấp hơn mép tường phía trên, để đứng sát tường bắn ngang thì đạn không nổ ngay.
+        private const float MuzzleHeight = 0.33f;
+
         [SerializeField] private EnemyMovement movement;
         [SerializeField] private EnemyAnimator enemyAnimator;
         [SerializeField] private EnemySensor sensor;
@@ -55,8 +58,8 @@ namespace DungeonAdventure.Enemy
             enemyAnimator.Restart(EnemyAnimator.Attack);
             yield return new WaitForSeconds(data.attackWindup);
 
-            Vector2 aim = (sensor.HasTarget ? sensor.TargetPosition : target) + Vector2.up * 0.4f;
-            Vector2 origin = movement.Position + Vector2.up * 0.5f;
+            Vector2 aim = (sensor.HasTarget ? sensor.TargetPosition : target) + Vector2.up * MuzzleHeight;
+            Vector2 origin = movement.Position + Vector2.up * MuzzleHeight;
             Vector2 direction = (aim - origin).normalized;
             projectilePool.Get(origin + direction * 0.4f).Launch(direction, projectileSpeed, data.attack);
             sfxRequested.RaiseIfSet(shootClip);

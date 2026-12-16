@@ -10,6 +10,10 @@ namespace DungeonAdventure.Enemy
         private const float RepathInterval = 0.3f;
         private const float KnockbackDamping = 40f;
 
+        // Nhỏ hơn thân một chút để lúc đứng sát tường không bị tính là đang vướng.
+        private const float CastScale = 0.94f;
+        private const float FeetToCell = 0.2f;
+
         [SerializeField] private NavigationGrid navigation;
         [SerializeField] private LayerMask obstacleLayers;
         [SerializeField] private SpriteRenderer spriteRenderer;
@@ -17,6 +21,7 @@ namespace DungeonAdventure.Enemy
 
         private readonly List<Vector2Int> path = new List<Vector2Int>();
         private Rigidbody2D body;
+        private Vector2 bodyOffset;
         private Vector2 desiredVelocity;
         private Vector2 knockback;
         private float nextRepath;
@@ -27,9 +32,13 @@ namespace DungeonAdventure.Enemy
         public Vector2 Position => body.position;
         public NavigationGrid Navigation => navigation;
 
+        /// <summary>Tâm vùng va chạm. Vị trí gốc nằm ở chân nên lệch xuống dưới so với tâm này.</summary>
+        private Vector2 Center => body.position + bodyOffset;
+
         private void Awake()
         {
             body = GetComponent<Rigidbody2D>();
+            bodyOffset = GetComponent<Collider2D>().offset;
         }
 
         /// <summary>Gán lưới cho quái được triệu hồi lúc chơi.</summary>
@@ -46,13 +55,15 @@ namespace DungeonAdventure.Enemy
                 directRoute = IsDirectRouteClear(target);
                 if (!directRoute)
                 {
-                    navigation.TryFindPath(body.position, target, path);
+                    bool found = navigation.TryFindPath(Center, target + Vector2.up * FeetToCell, path, bodyRadius);
                     pathIndex = 0;
+
+                    // Đã ở cùng ô, hoặc thân to hơn một ô nên không lọt vào góc: đi thẳng và trượt theo tường.
+                    directRoute = path.Count == 0 && (found || bodyRadius > NavigationGrid.HalfCell);
                 }
             }
 
-            Vector2 next = directRoute ? target : NextPathPoint(target);
-            SetVelocity((next - body.position).normalized * Speed);
+            SetVelocity((directRoute ? target - body.position : OffsetToNextPoint(target)).normalized * Speed);
         }
 
         public void MoveAwayFrom(Vector2 threat)
@@ -60,7 +71,7 @@ namespace DungeonAdventure.Enemy
             Vector2 away = (body.position - threat).normalized;
 
             // Bị dồn vào tường thì trượt sang bên.
-            if (Physics2D.CircleCast(body.position, bodyRadius, away, 0.5f, obstacleLayers))
+            if (Physics2D.CircleCast(Center, bodyRadius * CastScale, away, 0.5f, obstacleLayers))
             {
                 away = new Vector2(-away.y, away.x);
             }
@@ -112,23 +123,23 @@ namespace DungeonAdventure.Enemy
         private bool IsDirectRouteClear(Vector2 target)
         {
             Vector2 offset = target - body.position;
-            return !Physics2D.CircleCast(body.position, bodyRadius, offset.normalized, offset.magnitude, obstacleLayers);
+            return !Physics2D.CircleCast(Center, bodyRadius * CastScale, offset.normalized, offset.magnitude, obstacleLayers);
         }
 
-        private Vector2 NextPathPoint(Vector2 fallback)
+        private Vector2 OffsetToNextPoint(Vector2 fallback)
         {
             while (pathIndex < path.Count)
             {
-                Vector2 point = navigation.CellCenter(path[pathIndex]);
-                if (Vector2.Distance(point, body.position) > 0.15f)
+                Vector2 offset = navigation.CellCenter(path[pathIndex]) - Center;
+                if (offset.magnitude > 0.15f)
                 {
-                    return point;
+                    return offset;
                 }
 
                 pathIndex++;
             }
 
-            return path.Count == 0 ? body.position : fallback;
+            return path.Count == 0 ? Vector2.zero : fallback - body.position;
         }
     }
 }

@@ -2,7 +2,11 @@ using System.Linq;
 using DungeonAdventure.Core;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+using UnityEngine.Tilemaps;
 
 namespace DungeonAdventure.Tests
 {
@@ -28,6 +32,48 @@ namespace DungeonAdventure.Tests
             Assert.IsTrue(action.bindings.Any(b => b.effectivePath.StartsWith("<Keyboard>")), "Thiếu phím.");
             // Nút cảm ứng trên Android giả lập gamepad, nên thiếu gamepad nghĩa là Android không bấm được.
             Assert.IsTrue(action.bindings.Any(b => b.effectivePath.StartsWith("<Gamepad>")), "Thiếu gamepad.");
+        }
+
+        [Test]
+        public void KeyboardKeys_AreNotShared_AndSkillUsesQ()
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<InputActionAsset>(ActionsPath);
+            string[] keys = asset.SelectMany(action => action.bindings)
+                .Select(binding => binding.effectivePath)
+                .Where(path => path != null && path.StartsWith("<Keyboard>")).ToArray();
+
+            CollectionAssert.AllItemsAreUnique(keys);
+            Assert.IsTrue(asset.FindAction("Gameplay/Skill").bindings.Any(binding => binding.effectivePath == "<Keyboard>/q"));
+        }
+
+        [TestCase(SceneNames.Dungeon01)]
+        [TestCase(SceneNames.Dungeon02)]
+        [TestCase(SceneNames.DungeonBoss)]
+        public void DungeonWalls_HaveColliderOnEveryTile(string sceneName)
+        {
+            Scene scene = EditorSceneManager.OpenScene($"Assets/_Project/Scenes/{sceneName}.unity", OpenSceneMode.Additive);
+            try
+            {
+                Tilemap[] maps = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Tilemap>()).ToArray();
+                Tilemap walls = maps.Single(map => map.name == "Walls");
+                Tilemap floor = maps.Single(map => map.name == "Floor");
+                var collider = walls.GetComponent<CompositeCollider2D>();
+
+                Assert.Greater(collider.pathCount, 0, "Tường không có vùng va chạm, nhân vật sẽ đi xuyên qua.");
+                foreach (Vector3Int cell in walls.cellBounds.allPositionsWithin)
+                {
+                    Vector3 center = walls.GetCellCenterWorld(cell);
+
+                    // Tâm ô có thể nằm đúng đường nối hai mảnh lồi của Composite, nên đo thêm một điểm lệch.
+                    bool solid = collider.OverlapPoint(center) || collider.OverlapPoint(center + new Vector3(0.13f, 0.07f));
+                    Assert.AreEqual(walls.HasTile(cell), solid, $"Sai va chạm ở ô {cell}.");
+                    Assert.IsFalse(walls.HasTile(cell) && floor.HasTile(cell), $"Ô {cell} vừa là tường vừa là sàn.");
+                }
+            }
+            finally
+            {
+                EditorSceneManager.CloseScene(scene, true);
+            }
         }
 
         [Test]

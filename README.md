@@ -14,7 +14,7 @@ Game 2D top-down dungeon crawler làm bằng Unity 6 và C#, chạy trên Window
 | --- | --- | --- |
 | Di chuyển | WASD, phím mũi tên | Cần trái |
 | Tấn công | J, chuột trái | Nút West (X) |
-| Chém xoáy | K | Nút North (Y) |
+| Chém xoáy | Q | Nút North (Y) |
 | Health Potion, Mana Potion | 1, 2 | LB, RB |
 | Tương tác | E | Nút South (A) |
 | Túi đồ | I, Tab | Select |
@@ -41,6 +41,7 @@ Các hệ thống trao đổi qua kênh sự kiện (ScriptableObject), không d
 ## Công cụ trong menu Dungeon Adventure
 
 - **Test > Unit tests and full playthrough**: chạy unit test rồi cho bot chơi từ đầu đến khi thắng. Kết quả ở `Logs/DungeonAdventure/playthrough.txt`.
+- **Test > Wall collisions**: đẩy nhân vật vào mọi mặt tường và vật cản ở cả ba màn, cho quái lao và bắn đạn vào tường. Kết quả ở `Logs/DungeonAdventure/walls.txt`.
 - **Test > Touch controls**: dùng ngón tay ảo chạm thử joystick và mọi nút cảm ứng ở tỉ lệ màn hình 20:9. Kết quả ở `Logs/DungeonAdventure/touch.txt`.
 - **Build Windows**, **Build Android APK**: xuất bản vào thư mục `Builds`.
 - **Rebuild all content**: dựng lại Prefab, dữ liệu và Scene từ code. Lệnh này **ghi đè chỉnh sửa tay** trong các Prefab và Scene đó.

@@ -274,6 +274,8 @@ namespace DungeonAdventure.EditorTools
                 Inspector.Set(door.GetComponent<LockedDoor>(), "navigation", navigation);
             }
 
+            BakeWallColliders(walls.gameObject);
+
             GameObject camera = CreateCamera();
             Inspector.Set(camera.AddComponent<CameraFollow>(), "target", DataBuilder.PlayerAnchor, "mapBounds", new Rect(0f, 0f, width, height));
 
@@ -329,6 +331,21 @@ namespace DungeonAdventure.EditorTools
             var composite = tilemap.AddComponent<CompositeCollider2D>();
             composite.geometryType = CompositeCollider2D.GeometryType.Polygons;
             collider.compositeOperation = Collider2D.CompositeOperation.Merge;
+        }
+
+        /// <summary>
+        /// Composite Collider lưu sẵn hình va chạm trong Scene và không tự dựng lại khi chơi.
+        /// Phải dựng ở đây, nếu không Scene được lưu với vùng va chạm rỗng và tường không chặn được gì.
+        /// </summary>
+        private static void BakeWallColliders(GameObject walls)
+        {
+            walls.GetComponent<TilemapCollider2D>().ProcessTilemapChanges();
+            var composite = walls.GetComponent<CompositeCollider2D>();
+            composite.GenerateGeometry();
+            if (composite.pathCount == 0)
+            {
+                throw new InvalidOperationException("Tường không có vùng va chạm.");
+            }
         }
 
         private static GameObject CreateCamera()

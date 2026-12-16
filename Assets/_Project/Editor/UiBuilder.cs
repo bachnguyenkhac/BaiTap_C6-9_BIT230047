@@ -74,7 +74,7 @@ namespace DungeonAdventure.EditorTools
             Button settings = UiFactory.Button("SettingsButton", root, Center, "Cài đặt", new Vector2(0f, -130f), size);
             UiFactory.Button("QuitButton", root, Center, "Thoát", new Vector2(0f, -245f), size).Raises("QuitRequested");
             Text(Rect("Hint", root, Bottom, new Vector2(0f, 36f), new Vector2(1700f, 50f)),
-                "WASD di chuyển   J đánh   K chém xoáy   1, 2 uống thuốc   E tương tác   I túi đồ   Esc tạm dừng", 28f, new Color(0.94f, 0.9f, 0.82f, 0.75f)).gameObject.AddComponent<DesktopOnly>();
+                "WASD di chuyển   J đánh   Q chém xoáy   1, 2 uống thuốc   E tương tác   I túi đồ   Esc tạm dừng", 28f, new Color(0.94f, 0.9f, 0.82f, 0.75f)).gameObject.AddComponent<DesktopOnly>();
 
             GameObject settingsPanel = BuildSettings(root);
             settingsPanel.SetActive(false);
@@ -99,7 +99,7 @@ namespace DungeonAdventure.EditorTools
             IconButton("PauseButton", hud, TopRight, "Icon_Pause", new Vector2(-32f, -28f), 88f).Raises("PauseToggleRequested");
 
             TMP_Text healthPotion = QuickSlot("HealthPotion", hud, "Icon_HealthPotion", "1", -110f, out _);
-            TMP_Text skill = QuickSlot("Skill", hud, "Icon_Spin", "K", 0f, out Image cooldown);
+            TMP_Text skill = QuickSlot("Skill", hud, "Icon_Spin", "Q", 0f, out Image cooldown);
             skill.gameObject.SetActive(false);
             TMP_Text manaPotion = QuickSlot("ManaPotion", hud, "Icon_ManaPotion", "2", 110f, out _);
 

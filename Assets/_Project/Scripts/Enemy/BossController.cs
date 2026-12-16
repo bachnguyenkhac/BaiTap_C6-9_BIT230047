@@ -161,7 +161,7 @@ namespace DungeonAdventure.Enemy
                 if (!hasHit)
                 {
                     Vector2 center = enemy.Movement.Position + Vector2.up * 0.5f;
-                    hasHit = hitbox.StrikeCircle(center, 1f, new DamageInfo(data.attack, center - direction, 9f)) > 0;
+                    hasHit = hitbox.StrikeCircle(center, 1f, new DamageInfo(data.attack, center - direction * 0.5f, 9f)) > 0;
                 }
 
                 yield return new WaitForFixedUpdate();

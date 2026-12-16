@@ -7,6 +7,8 @@ namespace DungeonAdventure.Enemy
     /// <summary>Cho biết ô nào đi được, dựa trên các Tilemap của màn và các vật cản thêm vào (cửa khóa).</summary>
     public sealed class NavigationGrid : MonoBehaviour
     {
+        public const float HalfCell = 0.5f;
+
         [SerializeField] private Tilemap floor;
         [SerializeField] private Tilemap[] blockingTilemaps = new Tilemap[0];
 
@@ -61,9 +63,32 @@ namespace DungeonAdventure.Enemy
             }
         }
 
-        public bool TryFindPath(Vector2 from, Vector2 to, List<Vector2Int> result)
+        /// <param name="bodyRadius">Thân rộng hơn một ô thì chỉ đi qua những ô có khoảng trống xung quanh.</param>
+        public bool TryFindPath(Vector2 from, Vector2 to, List<Vector2Int> result, float bodyRadius = 0f)
         {
-            return pathfinder.TryFindPath(WorldToCell(from), WorldToCell(to), IsWalkable, result);
+            Vector2Int goal = WorldToCell(to);
+            if (bodyRadius <= HalfCell)
+            {
+                return pathfinder.TryFindPath(WorldToCell(from), goal, IsWalkable, result);
+            }
+
+            return pathfinder.TryFindPath(WorldToCell(from), goal, cell => IsWalkable(cell) && (cell == goal || HasClearance(cell)), result);
+        }
+
+        private bool HasClearance(Vector2Int cell)
+        {
+            for (int x = -1; x <= 1; x++)
+            {
+                for (int y = -1; y <= 1; y++)
+                {
+                    if (!IsWalkable(cell + new Vector2Int(x, y)))
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            return true;
         }
     }
 }

@@ -35,23 +35,19 @@ namespace DungeonAdventure.EditorTools
         private static Mouse mouse;
         private static double resumeAt;
         private static double startedAt;
-        private static string backupPath;
         private static int attacks;
         private static int failures;
         private static InputSettings.EditorInputBehaviorInPlayMode oldEditorBehavior;
 
-        private static string SavePath => Path.Combine(Application.persistentDataPath, "save.json");
-
         [MenuItem("Dungeon Adventure/Test/Touch controls")]
         private static void Run()
         {
-            EditorReport.Begin(Report);
-            backupPath = SavePath + ".touchbackup";
-            if (File.Exists(SavePath))
+            if (!SaveFileGuard.TryStash())
             {
-                File.Copy(SavePath, backupPath, true);
-                File.Delete(SavePath);
+                return;
             }
+
+            EditorReport.Begin(Report);
 
             failures = attacks = 0;
             oldEditorBehavior = InputSystem.settings.editorInputBehaviorInPlayMode;
@@ -113,11 +109,7 @@ namespace DungeonAdventure.EditorTools
             InputSystem.settings.editorInputBehaviorInPlayMode = oldEditorBehavior;
             EditorApplication.ExitPlaymode();
             PlayModeWindow.SetCustomRenderingResolution(1920, 1080, "Full HD");
-            File.Delete(SavePath);
-            if (File.Exists(backupPath))
-            {
-                File.Move(backupPath, SavePath);
-            }
+            SaveFileGuard.Restore();
         }
 
         private static void CountAttack() => attacks++;

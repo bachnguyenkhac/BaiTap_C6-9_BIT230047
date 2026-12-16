@@ -40,7 +40,6 @@ namespace DungeonAdventure.EditorTools
         private static double stuckSince;
         private static Gamepad pad;
         private static string sceneName;
-        private static string backupPath;
         private static string savedState;
         private static int deaths;
         private static bool gameOverTested;
@@ -60,8 +59,6 @@ namespace DungeonAdventure.EditorTools
 
         private static GameManager manager;
         private static GameSession session;
-
-        private static string SavePath => System.IO.Path.Combine(Application.persistentDataPath, "save.json");
 
         [MenuItem("Dungeon Adventure/Test/Unit tests and full playthrough")]
         private static void Run()
@@ -96,11 +93,9 @@ namespace DungeonAdventure.EditorTools
 
         private static void Begin()
         {
-            backupPath = SavePath + ".playerbackup";
-            if (File.Exists(SavePath))
+            if (!SaveFileGuard.TryStash())
             {
-                File.Copy(SavePath, backupPath, true);
-                File.Delete(SavePath);
+                return;
             }
 
             EditorSceneManager.OpenScene(SceneBuilder.ScenePath(SceneNames.Bootstrap));
@@ -128,22 +123,13 @@ namespace DungeonAdventure.EditorTools
 
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.ResetAndDisableNonBackgroundDevices;
             EditorApplication.ExitPlaymode();
-            if (File.Exists(backupPath))
-            {
-                File.Copy(backupPath, SavePath, true);
-                File.Delete(backupPath);
-            }
-            else
-            {
-                File.Delete(SavePath);
-            }
+            SaveFileGuard.Restore();
         }
 
         [MenuItem("Dungeon Adventure/Test/Delete save file")]
         private static void DeleteSave()
         {
-            File.Delete(SavePath);
-            File.Delete(SavePath + ".playerbackup");
+            SaveFileGuard.DeleteAll();
             Debug.Log("Đã xóa file lưu.");
         }
 
@@ -472,7 +458,7 @@ namespace DungeonAdventure.EditorTools
             {
                 // Lưu tại đây rồi thoát ra menu và vào lại để so sánh.
                 ProjectAssets.Event<GameEventChannel>("SaveRequested").Raise();
-                var saved = JsonUtility.FromJson<SaveData>(File.ReadAllText(SavePath));
+                var saved = JsonUtility.FromJson<SaveData>(File.ReadAllText(SaveFileGuard.SavePath));
                 saved.playTime = 0f;
                 savedState = JsonUtility.ToJson(saved);
                 waitingForReload = true;
