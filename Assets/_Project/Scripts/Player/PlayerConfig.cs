@@ -1,0 +1,41 @@
+using UnityEngine;
+
+namespace DungeonAdventure.Player
+{
+    /// <summary>Chỉ số gốc và mức tăng của nhân vật.</summary>
+    [CreateAssetMenu(menuName = "Dungeon Adventure/Player Config", fileName = "PlayerConfig")]
+    public sealed class PlayerConfig : ScriptableObject
+    {
+        [Header("Cấp 1")]
+        [Min(1)] public int baseHealth = 100;
+        [Min(0)] public int baseMana = 50;
+        [Min(1)] public int baseAttack = 12;
+        [Min(0)] public int baseDefense = 2;
+        [Min(0.1f)] public float moveSpeed = 4f;
+
+        [Header("Mỗi cấp")]
+        [Min(0)] public int healthPerLevel = 10;
+        [Min(0)] public int attackPerLevel = 2;
+        [Min(1)] public int maxLevel = 10;
+        [Min(1)] public int experiencePerLevel = 50;
+
+        [Header("Đánh thường")]
+        [Min(0.05f)] public float attackCooldown = 0.45f;
+        [Min(0f)] public float attackWindup = 0.08f;
+        public Vector2 attackSize = new Vector2(1.5f, 1.3f);
+        [Min(0f)] public float attackReach = 0.85f;
+        [Min(0f)] public float attackKnockback = 5f;
+
+        [Header("Chém xoáy")]
+        [Min(0)] public int skillManaCost = 15;
+        [Min(0.1f)] public float skillCooldown = 4f;
+        [Min(0.1f)] public float skillMultiplier = 1.5f;
+        [Min(0.1f)] public float skillRadius = 1.9f;
+
+        [Header("Bàn thờ nâng cấp")]
+        [Min(1)] public int upgradeBaseCost = 50;
+        [Min(0)] public int upgradeHealth = 10;
+        [Min(0)] public int upgradeAttack = 2;
+        [Min(0)] public int upgradeDefense = 1;
+    }
+}

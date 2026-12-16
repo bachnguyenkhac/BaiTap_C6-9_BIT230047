@@ -1,0 +1,75 @@
+using System;
+using System.IO;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace DungeonAdventure.EditorTools
+{
+    /// <summary>
+    /// Dựng lại toàn bộ nội dung game từ hình, âm thanh và bản đồ.
+    /// Lưu ý: dữ liệu, Prefab và Scene do công cụ tạo sẽ được ghi lại theo giá trị trong code.
+    /// </summary>
+    internal static class ContentBuilder
+    {
+        private const string Report = "build-content";
+
+        [MenuItem("Dungeon Adventure/Rebuild all content")]
+        private static void Run()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            {
+                return;
+            }
+
+            EditorReport.Begin(Report);
+            try
+            {
+                Step("Layers", GameLayers.Configure);
+                Step("Font", FontBuilder.Build);
+                Step("Animations", AnimationBuilder.BuildAll);
+                Step("Data", DataBuilder.BuildAll);
+                Step("Prefabs", PrefabBuilder.BuildAll);
+                Step("UI", UiBuilder.BuildGameUi);
+                Step("Scenes", SceneBuilder.BuildAll);
+                Step("Player settings", ConfigurePlayer);
+                AssetDatabase.SaveAssets();
+                EditorSceneManager.OpenScene(SceneBuilder.ScenePath("Bootstrap"));
+                EditorReport.Line(Report, "OK");
+                Debug.Log("Đã dựng xong nội dung game.");
+            }
+            catch (Exception exception)
+            {
+                EditorReport.Line(Report, "FAILED: " + exception);
+                Debug.LogException(exception);
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
+            }
+        }
+
+        private static void Step(string name, Action action)
+        {
+            action();
+            AssetDatabase.SaveAssets();
+            EditorReport.Line(Report, name);
+        }
+
+        private static void ConfigurePlayer()
+        {
+            const string applicationId = "com.bachnguyenkhac.dungeonadventure";
+            PlayerSettings.companyName = "bachnguyenkhac";
+            PlayerSettings.productName = "Dungeon Adventure";
+            PlayerSettings.bundleVersion = "1.0.0";
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, applicationId);
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, applicationId);
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
+            PlayerSettings.allowedAutorotateToPortrait = false;
+            PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = true;
+            PlayerSettings.allowedAutorotateToLandscapeRight = true;
+
+            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(ProjectAssets.Root + "Art/UI/AppIcon.png");
+            PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
+        }
+    }
+}

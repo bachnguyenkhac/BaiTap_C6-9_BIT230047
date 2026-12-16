@@ -34,6 +34,9 @@ namespace DungeonAdventure.Player
         public Vector2 Move =>
             isInitialized && gameplayMap.enabled ? moveAction.ReadValue<Vector2>() : Vector2.zero;
 
+        /// <summary>Lần tấn công gần nhất đến từ chuột (cần kiểm tra có đang bấm lên UI không).</summary>
+        public bool LastAttackFromPointer { get; private set; }
+
         public bool IsGameplayEnabled => isInitialized && gameplayMap.enabled;
 
         public void Initialize()
@@ -110,7 +113,12 @@ namespace DungeonAdventure.Player
             }
         }
 
-        private void OnAttack(InputAction.CallbackContext _) => AttackPressed?.Invoke();
+        private void OnAttack(InputAction.CallbackContext context)
+        {
+            LastAttackFromPointer = context.control.device is Pointer;
+            AttackPressed?.Invoke();
+        }
+
         private void OnSkill(InputAction.CallbackContext _) => SkillPressed?.Invoke();
         private void OnHealthPotion(InputAction.CallbackContext _) => HealthPotionPressed?.Invoke();
         private void OnManaPotion(InputAction.CallbackContext _) => ManaPotionPressed?.Invoke();

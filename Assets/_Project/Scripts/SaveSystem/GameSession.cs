@@ -1,0 +1,135 @@
+using System;
+using System.Collections.Generic;
+using DungeonAdventure.Items;
+using DungeonAdventure.Player;
+using UnityEngine;
+
+namespace DungeonAdventure.SaveSystem
+{
+    /// <summary>
+    /// Lượt chơi hiện tại: hồ sơ nhân vật và những gì đã làm trong các màn.
+    /// Là ScriptableObject để mọi Prefab tham chiếu được mà không cần Singleton.
+    /// Dữ liệu chỉ sống khi đang chơi, không ghi ngược vào asset.
+    /// </summary>
+    [CreateAssetMenu(menuName = "Dungeon Adventure/Game Session", fileName = "GameSession")]
+    public sealed class GameSession : ScriptableObject
+    {
+        [SerializeField] private PlayerConfig config;
+        [SerializeField] private ItemDatabase itemDatabase;
+
+        [NonSerialized] private PlayerProfile profile;
+        [NonSerialized] private readonly HashSet<string> completedObjects = new HashSet<string>();
+
+        public PlayerConfig Config => config;
+        public PlayerProfile Profile => profile;
+        public bool IsActive => profile != null;
+
+        /// <summary>Có file lưu hợp lệ hay không. SaveManager cập nhật.</summary>
+        public bool HasSave { get; set; }
+
+        public StatBlock Stats => ProgressionRules.CalculateStats(profile, config);
+
+        public void StartNew()
+        {
+            completedObjects.Clear();
+            profile = new PlayerProfile();
+            StatBlock stats = Stats;
+            profile.Health = stats.MaxHealth;
+            profile.Mana = stats.MaxMana;
+        }
+
+        public void Clear()
+        {
+            profile = null;
+            completedObjects.Clear();
+        }
+
+        /// <summary>Đánh dấu quái đã hạ, rương đã mở, cửa đã mở.</summary>
+        public void MarkCompleted(string objectId)
+        {
+            if (!string.IsNullOrEmpty(objectId))
+            {
+                completedObjects.Add(objectId);
+            }
+        }
+
+        public bool IsCompleted(string objectId)
+        {
+            return !string.IsNullOrEmpty(objectId) && completedObjects.Contains(objectId);
+        }
+
+        public SaveData Capture()
+        {
+            var data = new SaveData
+            {
+                scene = profile.SceneName,
+                spawnPoint = profile.SpawnPointId,
+                playTime = profile.PlayTime,
+                level = profile.Level,
+                experience = profile.Experience,
+                health = profile.Health,
+                mana = profile.Mana,
+                gold = profile.Wallet.Gold,
+                healthUpgrades = profile.HealthUpgrades,
+                attackUpgrades = profile.AttackUpgrades,
+                defenseUpgrades = profile.DefenseUpgrades
+            };
+
+            foreach (InventorySystem.InventorySlot slot in profile.Inventory.Slots)
+            {
+                if (!slot.IsEmpty)
+                {
+                    data.inventory.Add(new SaveData.ItemEntry { id = slot.Item.Id, count = slot.Count });
+                }
+            }
+
+            foreach (EquipmentData item in profile.Equipment.All)
+            {
+                data.equipment.Add(item.Id);
+            }
+
+            data.completedObjects.AddRange(completedObjects);
+            return data;
+        }
+
+        public void Restore(SaveData data)
+        {
+            completedObjects.Clear();
+            completedObjects.UnionWith(data.completedObjects);
+
+            profile = new PlayerProfile
+            {
+                SceneName = data.scene,
+                SpawnPointId = data.spawnPoint,
+                PlayTime = data.playTime
+            };
+            profile.RestoreProgress(data.level, data.experience, data.healthUpgrades, data.attackUpgrades, data.defenseUpgrades);
+            profile.Wallet.Add(data.gold);
+
+            foreach (SaveData.ItemEntry entry in data.inventory)
+            {
+                ItemData item = itemDatabase.Find(entry.id);
+                if (item != null)
+                {
+                    profile.Inventory.TryAdd(item, entry.count);
+                }
+                else
+                {
+                    Debug.LogWarning($"Bỏ qua vật phẩm không còn tồn tại: {entry.id}");
+                }
+            }
+
+            foreach (string id in data.equipment)
+            {
+                if (itemDatabase.Find(id) is EquipmentData equipment)
+                {
+                    profile.Equipment.Equip(equipment);
+                }
+            }
+
+            StatBlock stats = Stats;
+            profile.Health = Mathf.Clamp(data.health, 1, stats.MaxHealth);
+            profile.Mana = Mathf.Clamp(data.mana, 0, stats.MaxMana);
+        }
+    }
+}

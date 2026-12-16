@@ -9,6 +9,11 @@ namespace DungeonAdventure.Managers
     /// <summary>Nạp chồng các Scene nội dung lên Bootstrap, mỗi lúc chỉ có một Scene nội dung.</summary>
     public sealed class SceneLoader : MonoBehaviour
     {
+        private const float FadeSeconds = 0.2f;
+
+        [Tooltip("Màn đen che lúc chuyển Scene.")]
+        [SerializeField] private CanvasGroup fader;
+
         public bool IsLoading { get; private set; }
 
         /// <summary>Tên Scene nội dung đang mở, hoặc null nếu chưa có.</summary>
@@ -26,6 +31,7 @@ namespace DungeonAdventure.Managers
                 {
                     CurrentScene = scene.name;
                     SceneManager.SetActiveScene(scene);
+                    fader.gameObject.SetActive(false);
                     return true;
                 }
             }
@@ -53,6 +59,7 @@ namespace DungeonAdventure.Managers
         private IEnumerator LoadRoutine(string sceneName, Action onLoaded)
         {
             IsLoading = true;
+            yield return Fade(1f);
 
             if (!string.IsNullOrEmpty(CurrentScene))
             {
@@ -62,12 +69,26 @@ namespace DungeonAdventure.Managers
                 CurrentScene = null;
             }
 
-            yield return SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
+            AsyncOperation loading = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
+            loading.completed += _ => SceneManager.SetActiveScene(SceneManager.GetSceneByName(sceneName));
+            yield return loading;
 
-            SceneManager.SetActiveScene(SceneManager.GetSceneByName(sceneName));
             CurrentScene = sceneName;
             IsLoading = false;
             onLoaded?.Invoke();
+            yield return Fade(0f);
+        }
+
+        private IEnumerator Fade(float target)
+        {
+            fader.gameObject.SetActive(true);
+            while (!Mathf.Approximately(fader.alpha, target))
+            {
+                fader.alpha = Mathf.MoveTowards(fader.alpha, target, Time.unscaledDeltaTime / FadeSeconds);
+                yield return null;
+            }
+
+            fader.gameObject.SetActive(target > 0f);
         }
     }
 }

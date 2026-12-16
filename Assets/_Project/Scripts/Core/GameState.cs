@@ -7,6 +7,8 @@ namespace DungeonAdventure.Core
         MainMenu,
         Playing,
         Paused,
+        Inventory,
+        Upgrade,
         GameOver,
         Victory
     }

@@ -20,30 +20,30 @@ Game 2D top-down dungeon crawler làm bằng Unity 6 và C#, chạy trên Window
 | Túi đồ | I, Tab | Select |
 | Tạm dừng | Esc | Start |
 
-Nhân vật và chiến đấu chưa có ở giai đoạn này, các phím trên mới được khai báo sẵn.
+## Nội dung game
 
-## Cấu trúc
+- 3 tầng hầm ngục, 4 loại quái (Slime, Goblin, Skeleton, Mage) và Boss Chúa Ngục có 2 giai đoạn.
+- Đánh thường, kỹ năng Chém xoáy, lên cấp, trang bị, nâng cấp bằng vàng ở bàn thờ.
+- Rương, chìa khóa, cửa khóa, bẫy gai, bẫy tên, tinh thể lưu game.
+- Game tự lưu khi vào màn mới. File lưu là `save.json` trong `Application.persistentDataPath`.
 
-- `Scripts/Core`: kênh sự kiện, trạng thái game.
-- `Scripts/Managers`: GameManager, SceneLoader, AudioManager.
-- `Scripts/Player`: InputReader.
-- `Scripts/UI`: các màn hình.
-- `Editor`: công cụ dựng Scene và tự kiểm tra, nằm trong menu **Dungeon Adventure**.
+## Cấu trúc (`Assets/_Project`)
+
+- `Scripts/Core`: kênh sự kiện, bể đối tượng, cài đặt.
+- `Scripts/Player`, `Enemy`, `Combat`, `Items`, `Inventory`: gameplay.
+- `Scripts/Managers`, `SaveSystem`, `UI`: luồng game, lưu và tải, giao diện.
+- `ScriptableObjects`: toàn bộ chỉ số cân bằng.
+- `Editor`: công cụ dựng nội dung, bot chơi thử và build, trong menu **Dungeon Adventure**.
 - `Tests`: unit test.
 
 Các hệ thống trao đổi qua kênh sự kiện (ScriptableObject), không dùng Singleton.
 
-## Tiến độ
+## Công cụ trong menu Dungeon Adventure
 
-- [x] Giai đoạn 1: Thiết kế
-- [x] Giai đoạn 2: Tạo dự án
-- [ ] Giai đoạn 3: Nhân vật
-- [ ] Giai đoạn 4: Chiến đấu
-- [ ] Giai đoạn 5: AI quái vật
-- [ ] Giai đoạn 6: Bản đồ
-- [ ] Giai đoạn 7: Vật phẩm
-- [ ] Giai đoạn 8: Giao diện
-- [ ] Giai đoạn 9: Boss
-- [ ] Giai đoạn 10: Lưu và tải
-- [ ] Giai đoạn 11: Kiểm thử
-- [ ] Giai đoạn 12: Build
+- **Test > Unit tests and full playthrough**: chạy unit test rồi cho bot chơi từ đầu đến khi thắng. Kết quả ở `Logs/DungeonAdventure/playthrough.txt`.
+- **Build Windows**, **Build Android APK**: xuất bản vào thư mục `Builds`.
+- **Rebuild all content**: dựng lại Prefab, dữ liệu và Scene từ code. Lệnh này **ghi đè chỉnh sửa tay** trong các Prefab và Scene đó.
+
+## Hình và âm thanh
+
+Hình pixel và âm thanh do dự án tự tạo bằng code, không lấy từ nguồn ngoài. Xem `CREDITS.md`.

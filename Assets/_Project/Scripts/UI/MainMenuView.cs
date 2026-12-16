@@ -1,39 +1,43 @@
 using DungeonAdventure.Core;
+using DungeonAdventure.SaveSystem;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace DungeonAdventure.UI
 {
-    /// <summary>Màn hình chính. Chỉ chuyển cú bấm nút thành sự kiện, không chứa logic game.</summary>
+    /// <summary>Màn hình chính. Nút Tiếp tục chỉ bật khi có file lưu dùng được.</summary>
     public sealed class MainMenuView : MonoBehaviour
     {
-        [Header("Nút bấm")]
-        [SerializeField] private Button newGameButton;
+        [SerializeField] private GameSession session;
+        [SerializeField] private GameStateEventChannel stateChanged;
         [SerializeField] private Button continueButton;
         [SerializeField] private Button settingsButton;
-        [SerializeField] private Button quitButton;
-
-        [Header("Kênh sự kiện phát ra")]
-        [SerializeField] private GameEventChannel newGameRequested;
-        [SerializeField] private GameEventChannel quitRequested;
-
-        private void Awake()
-        {
-            // Tiếp tục cần hệ thống lưu (Giai đoạn 10), Cài đặt cần bảng Settings (Giai đoạn 8).
-            continueButton.interactable = false;
-            settingsButton.interactable = false;
-        }
+        [SerializeField] private GameObject settingsPanel;
 
         private void OnEnable()
         {
-            newGameButton.onClick.AddListener(newGameRequested.Raise);
-            quitButton.onClick.AddListener(quitRequested.Raise);
+            stateChanged.Raised += OnStateChanged;
+            settingsButton.onClick.AddListener(OpenSettings);
+            settingsPanel.SetActive(false);
+            Refresh();
         }
 
         private void OnDisable()
         {
-            newGameButton.onClick.RemoveListener(newGameRequested.Raise);
-            quitButton.onClick.RemoveListener(quitRequested.Raise);
+            stateChanged.Raised -= OnStateChanged;
+            settingsButton.onClick.RemoveListener(OpenSettings);
+        }
+
+        private void OnStateChanged(GameState state) => Refresh();
+
+        private void Refresh()
+        {
+            continueButton.interactable = session.HasSave;
+        }
+
+        private void OpenSettings()
+        {
+            settingsPanel.SetActive(true);
         }
     }
 }

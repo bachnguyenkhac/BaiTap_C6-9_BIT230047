@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c11b266cd1a19734cb014e6022fa9f7e, type: 3}
+  m_Name: Boss
+  m_EditorClassIdentifier: DungeonAdventure.Runtime::DungeonAdventure.Enemy.EnemyData
+  displayName: "Ch\xFAa Ng\u1EE5c"
+  health: 600
+  attack: 25
+  defense: 4
+  moveSpeed: 2.5
+  detectionRange: 12
+  attackRange: 1.6
+  attackCooldown: 1.1
+  attackWindup: 0.5
+  attackRecovery: 0.55
+  retreatDistance: 0
+  patrolRadius: 1.5
+  idleSeconds: 1.5
+  hurtSeconds: 0.25
+  immuneToStagger: 1
+  experience: 200
+  gold: 100
+  drops: []

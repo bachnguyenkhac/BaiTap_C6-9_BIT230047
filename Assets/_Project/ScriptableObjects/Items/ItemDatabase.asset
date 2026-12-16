@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f59e5a529801baf4fa1d0a8c574c959f, type: 3}
+  m_Name: ItemDatabase
+  m_EditorClassIdentifier: DungeonAdventure.Runtime::DungeonAdventure.Items.ItemDatabase
+  items:
+  - {fileID: 11400000, guid: 92a73e5aaf8cc714485d6135bd947f24, type: 2}
+  - {fileID: 11400000, guid: c54e4068cff94e84db201082b380eaf7, type: 2}
+  - {fileID: 11400000, guid: 095c05e7cf327da47a5fc253459102e8, type: 2}
+  - {fileID: 11400000, guid: 4d9e5bf57369f01419cf085b24871654, type: 2}
+  - {fileID: 11400000, guid: b19ffc19b692cda45ab65ab8bfa242a9, type: 2}
+  - {fileID: 11400000, guid: 4d3203856630d16428a4d8fbf38e1698, type: 2}

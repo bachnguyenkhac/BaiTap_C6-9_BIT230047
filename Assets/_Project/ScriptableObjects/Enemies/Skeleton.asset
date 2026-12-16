@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c11b266cd1a19734cb014e6022fa9f7e, type: 3}
+  m_Name: Skeleton
+  m_EditorClassIdentifier: DungeonAdventure.Runtime::DungeonAdventure.Enemy.EnemyData
+  displayName: Skeleton
+  health: 50
+  attack: 10
+  defense: 2
+  moveSpeed: 2.2
+  detectionRange: 5
+  attackRange: 1
+  attackCooldown: 1.3
+  attackWindup: 0.4
+  attackRecovery: 0.25
+  retreatDistance: 0
+  patrolRadius: 2.5
+  idleSeconds: 1.5
+  hurtSeconds: 0.25
+  immuneToStagger: 0
+  experience: 20
+  gold: 10
+  drops:
+  - item: {fileID: 11400000, guid: 92a73e5aaf8cc714485d6135bd947f24, type: 2}
+    chance: 0.1
