@@ -1,0 +1,6 @@
+{
+    "name": "DungeonAdventure.Runtime",
+    "rootNamespace": "DungeonAdventure",
+    "references": ["Unity.InputSystem", "Unity.TextMeshPro", "UnityEngine.UI"],
+    "autoReferenced": true
+}
