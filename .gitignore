@@ -136,3 +136,8 @@ crashlytics-build.properties
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Công cụ phát triển và cấu hình VS Code chỉ dùng trên máy
+/Assets/_Project/DevTools/
+/Assets/_Project/DevTools.meta
+/.vscode/
