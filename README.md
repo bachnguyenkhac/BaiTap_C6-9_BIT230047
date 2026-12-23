@@ -1,4 +1,14 @@
-# Dungeon Adventure
+# Dungeon Adventure – Bài tập Lập trình Game (Chương 6–9)
+
+## Thông tin sinh viên
+
+- **Họ và tên:** Nguyễn Khắc Tuấn Bách
+- **Mã sinh viên:** BIT230047
+- **Lớp:** 23IT5
+- **Repository:** https://github.com/bachnguyenkhac/BaiTap_C6-9_BIT230047
+- **Video thuyết minh:** https://www.youtube.com/watch?v=8ZoNfGxZJ2s
+
+## Giới thiệu
 
 Game 2D top-down dungeon crawler làm bằng Unity 6 và C#, chạy trên Windows và Android. Đây là bài tập cuối kì.
 
@@ -37,6 +47,13 @@ Game 2D top-down dungeon crawler làm bằng Unity 6 và C#, chạy trên Window
 - `Tests`: unit test.
 
 Các hệ thống trao đổi qua kênh sự kiện (ScriptableObject), không dùng Singleton.
+
+## Các phần đã thực hiện theo đề bài
+
+- **Sprites & Animations:** sprite renderer, sprite sheet và các clip hoạt ảnh cho Player, quái và Boss; Animator Controller có tham số và chuyển trạng thái.
+- **UI:** HUD hiển thị máu, mana, cấp độ, vàng, vật phẩm và thời gian hồi kỹ năng; menu, túi đồ, bảng tạm dừng và các nút bấm.
+- **Prefabs:** Prefab cho nhân vật, quái, đạn, vật phẩm, hiệu ứng và UI; quái được sinh ra bằng `Instantiate` từ Prefab.
+- **Lưu trữ:** `PlayerPrefs` cho cài đặt người chơi; `SaveData` kết hợp `JsonUtility` và file `save.json` trong `Application.persistentDataPath` để lưu/tải tiến trình.
 
 ## Công cụ trong menu Dungeon Adventure
 
