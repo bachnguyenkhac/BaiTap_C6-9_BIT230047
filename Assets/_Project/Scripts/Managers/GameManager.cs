@@ -2,6 +2,7 @@ using System.Collections;
 using DungeonAdventure.Core;
 using DungeonAdventure.Player;
 using DungeonAdventure.SaveSystem;
+using DungeonAdventure.Scoring;
 using UnityEngine;
 
 namespace DungeonAdventure.Managers
@@ -20,6 +21,7 @@ namespace DungeonAdventure.Managers
         [SerializeField] private SaveManager saveManager;
         [SerializeField] private InputReader inputReader;
         [SerializeField] private GameSession session;
+        [SerializeField] private LeaderboardService leaderboard;
 
         [Header("Kênh sự kiện nhận vào")]
         [SerializeField] private GameEventChannel newGameRequested;
@@ -65,6 +67,7 @@ namespace DungeonAdventure.Managers
         private void Start()
         {
             Application.targetFrameRate = 60;
+            leaderboard.Reload();
 
             if (!sceneLoader.TryAdoptOpenScene())
             {
@@ -211,8 +214,14 @@ namespace DungeonAdventure.Managers
             endingRoutine = null;
             if (result == GameState.Victory)
             {
-                // Đã phá đảo thì không còn gì để tiếp tục.
+                // Ghi điểm lên bảng xếp hạng trước khi xóa bản lưu: đã phá đảo thì không còn gì để tiếp tục.
+                leaderboard.Record(session, victory: true);
                 saveManager.DeleteSave();
+            }
+            else
+            {
+                // Lượt chơi kết thúc ở màn thua cũng được ghi nhận; chơi lại từ bản lưu sẽ cập nhật cùng dòng.
+                leaderboard.Record(session, victory: false);
             }
 
             sfxRequested.RaiseIfSet(clip);

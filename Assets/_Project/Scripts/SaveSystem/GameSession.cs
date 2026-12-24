@@ -18,11 +18,26 @@ namespace DungeonAdventure.SaveSystem
         [SerializeField] private ItemDatabase itemDatabase;
 
         [NonSerialized] private PlayerProfile profile;
+        [NonSerialized] private string runId;
         [NonSerialized] private readonly HashSet<string> completedObjects = new HashSet<string>();
 
         public PlayerConfig Config => config;
         public PlayerProfile Profile => profile;
         public bool IsActive => profile != null;
+
+        /// <summary>Mã lượt chơi: giữ nguyên khi chơi lại từ bản lưu, đổi mới khi bắt đầu lượt khác.</summary>
+        public string RunId
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(runId))
+                {
+                    runId = Guid.NewGuid().ToString("N");
+                }
+
+                return runId;
+            }
+        }
 
         /// <summary>Có file lưu hợp lệ hay không. SaveManager cập nhật.</summary>
         public bool HasSave { get; set; }
@@ -32,6 +47,7 @@ namespace DungeonAdventure.SaveSystem
         public void StartNew()
         {
             completedObjects.Clear();
+            runId = Guid.NewGuid().ToString("N");
             profile = new PlayerProfile();
             StatBlock stats = Stats;
             profile.Health = stats.MaxHealth;
@@ -41,6 +57,7 @@ namespace DungeonAdventure.SaveSystem
         public void Clear()
         {
             profile = null;
+            runId = null;
             completedObjects.Clear();
         }
 
@@ -62,6 +79,7 @@ namespace DungeonAdventure.SaveSystem
         {
             var data = new SaveData
             {
+                runId = RunId,
                 scene = profile.SceneName,
                 spawnPoint = profile.SpawnPointId,
                 playTime = profile.PlayTime,
@@ -96,6 +114,8 @@ namespace DungeonAdventure.SaveSystem
         {
             completedObjects.Clear();
             completedObjects.UnionWith(data.completedObjects);
+            // Bản lưu cũ chưa có mã lượt chơi thì coi như một lượt mới.
+            runId = string.IsNullOrEmpty(data.runId) ? Guid.NewGuid().ToString("N") : data.runId;
 
             profile = new PlayerProfile
             {

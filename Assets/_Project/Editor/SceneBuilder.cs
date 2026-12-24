@@ -92,7 +92,7 @@ namespace DungeonAdventure.EditorTools
             var loader = managers.AddComponent<SceneLoader>();
             Inspector.Set(loader, "fader", fader);
             Inspector.Set(managers.AddComponent<GameManager>(), "sceneLoader", loader, "saveManager", save,
-                "inputReader", DataBuilder.Input, "session", DataBuilder.Session,
+                "inputReader", DataBuilder.Input, "session", DataBuilder.Session, "leaderboard", DataBuilder.Leaderboard,
                 "newGameRequested", Event<GameEventChannel>("NewGameRequested"), "continueRequested", Event<GameEventChannel>("ContinueRequested"),
                 "mainMenuRequested", Event<GameEventChannel>("MainMenuRequested"), "quitRequested", Event<GameEventChannel>("QuitRequested"),
                 "resumeRequested", Event<GameEventChannel>("ResumeRequested"), "pauseRequested", Event<GameEventChannel>("PauseToggleRequested"),

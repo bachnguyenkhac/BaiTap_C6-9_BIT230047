@@ -4,11 +4,13 @@ using UnityEngine;
 
 namespace DungeonAdventure.EditorTools
 {
-    /// <summary>Cất bản lưu của người chơi trước khi kiểm thử và trả lại sau đó.</summary>
+    /// <summary>Cất bản lưu và bảng xếp hạng của người chơi trước khi kiểm thử và trả lại sau đó.</summary>
     internal static class SaveFileGuard
     {
         public static string SavePath => Path.Combine(Application.persistentDataPath, "save.json");
-        private static string BackupPath => SavePath + ".playerbackup";
+        public static string LeaderboardPath => Path.Combine(Application.persistentDataPath, "leaderboard.json");
+        private static string SaveBackupPath => SavePath + ".playerbackup";
+        private static string LeaderboardBackupPath => LeaderboardPath + ".playerbackup";
 
         /// <returns>False nếu game đang chạy: lúc đó file lưu có thể là của lượt thử khác, không được đụng vào.</returns>
         public static bool TryStash()
@@ -20,28 +22,42 @@ namespace DungeonAdventure.EditorTools
             }
 
             // Lượt trước bị ngắt giữa chừng thì bản cất cũ mới là bản của người chơi, giữ nguyên bản đó.
-            if (File.Exists(SavePath) && !File.Exists(BackupPath))
-            {
-                File.Copy(SavePath, BackupPath);
-            }
-
-            File.Delete(SavePath);
+            Stash(SavePath, SaveBackupPath);
+            Stash(LeaderboardPath, LeaderboardBackupPath);
             return true;
         }
 
         public static void Restore()
         {
-            File.Delete(SavePath);
-            if (File.Exists(BackupPath))
-            {
-                File.Move(BackupPath, SavePath);
-            }
+            RestoreFile(SavePath, SaveBackupPath);
+            RestoreFile(LeaderboardPath, LeaderboardBackupPath);
         }
 
         public static void DeleteAll()
         {
             File.Delete(SavePath);
-            File.Delete(BackupPath);
+            File.Delete(SaveBackupPath);
+            File.Delete(LeaderboardPath);
+            File.Delete(LeaderboardBackupPath);
+        }
+
+        private static void Stash(string path, string backupPath)
+        {
+            if (File.Exists(path) && !File.Exists(backupPath))
+            {
+                File.Copy(path, backupPath);
+            }
+
+            File.Delete(path);
+        }
+
+        private static void RestoreFile(string path, string backupPath)
+        {
+            File.Delete(path);
+            if (File.Exists(backupPath))
+            {
+                File.Move(backupPath, path);
+            }
         }
     }
 }

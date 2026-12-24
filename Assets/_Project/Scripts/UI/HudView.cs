@@ -2,6 +2,7 @@ using DungeonAdventure.Core;
 using DungeonAdventure.Items;
 using DungeonAdventure.Player;
 using DungeonAdventure.SaveSystem;
+using DungeonAdventure.Scoring;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -13,6 +14,7 @@ namespace DungeonAdventure.UI
     {
         [Header("Dữ liệu")]
         [SerializeField] private GameSession session;
+        [SerializeField] private LeaderboardService leaderboard;
         [SerializeField] private ItemData healthPotion;
         [SerializeField] private ItemData manaPotion;
         [SerializeField] private ItemData keyItem;
@@ -35,6 +37,8 @@ namespace DungeonAdventure.UI
         [SerializeField] private TMP_Text levelLabel;
         [SerializeField] private TMP_Text goldLabel;
         [SerializeField] private TMP_Text keyLabel;
+        [Tooltip("Kỷ lục điểm cao nhất, hiển thị dưới bộ đếm vàng và chìa khóa.")]
+        [SerializeField] private TMP_Text highscoreLabel;
 
         [Header("Ô nhanh")]
         [SerializeField] private TMP_Text healthPotionLabel;
@@ -59,6 +63,8 @@ namespace DungeonAdventure.UI
             skillUsed.Raised += StartCooldown;
             bossHealthChanged.Raised += ShowBossHealth;
             promptChanged.Raised += ShowPrompt;
+            leaderboard.Changed += RefreshHighscore;
+            RefreshHighscore();
             isDirty = true;
         }
 
@@ -68,6 +74,7 @@ namespace DungeonAdventure.UI
             skillUsed.Raised -= StartCooldown;
             bossHealthChanged.Raised -= ShowBossHealth;
             promptChanged.Raised -= ShowPrompt;
+            leaderboard.Changed -= RefreshHighscore;
         }
 
         private void Awake()
@@ -141,6 +148,12 @@ namespace DungeonAdventure.UI
         {
             cooldownDuration = seconds;
             cooldownEndsAt = Time.time + seconds;
+        }
+
+        private void RefreshHighscore()
+        {
+            ScoreEntry best = leaderboard.BestEntry;
+            highscoreLabel.text = best == null ? "Kỷ lục: —" : $"Kỷ lục: {best.FormattedScore}";
         }
 
         private void ShowBossHealth(float ratio)

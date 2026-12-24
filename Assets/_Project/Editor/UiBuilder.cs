@@ -1,5 +1,6 @@
 using DungeonAdventure.Core;
 using DungeonAdventure.Items;
+using DungeonAdventure.Scoring;
 using DungeonAdventure.UI;
 using TMPro;
 using UnityEngine;
@@ -67,20 +68,82 @@ namespace DungeonAdventure.EditorTools
 
             Text(Rect("Title", root, Center, new Vector2(0f, 340f), new Vector2(1700f, 170f)), "DUNGEON ADVENTURE", 124f, Gold, TextAlignmentOptions.Center, true);
             Text(Rect("Subtitle", root, Center, new Vector2(0f, 238f), new Vector2(1200f, 60f)), "Xuống ba tầng hầm ngục, hạ gục Chúa Ngục", 38f, Parchment);
+            TMP_Text highscore = Text(Rect("Highscore", root, TopRight, new Vector2(-44f, -22f), new Vector2(820f, 60f)),
+                "Chưa có kỷ lục", 38f, Gold, TextAlignmentOptions.MidlineRight, true);
 
             var size = new Vector2(460f, 96f);
-            UiFactory.Button("NewGameButton", root, Center, "Chơi mới", new Vector2(0f, 100f), size).Raises("NewGameRequested");
-            Button resume = UiFactory.Button("ContinueButton", root, Center, "Tiếp tục", new Vector2(0f, -15f), size).Raises("ContinueRequested");
-            Button settings = UiFactory.Button("SettingsButton", root, Center, "Cài đặt", new Vector2(0f, -130f), size);
-            UiFactory.Button("QuitButton", root, Center, "Thoát", new Vector2(0f, -245f), size).Raises("QuitRequested");
+            UiFactory.Button("NewGameButton", root, Center, "Chơi mới", new Vector2(0f, 112f), size).Raises("NewGameRequested");
+            Button resume = UiFactory.Button("ContinueButton", root, Center, "Tiếp tục", new Vector2(0f, 4f), size).Raises("ContinueRequested");
+            Button leaderboard = UiFactory.Button("LeaderboardButton", root, Center, "Bảng xếp hạng", new Vector2(0f, -104f), size);
+            Button settings = UiFactory.Button("SettingsButton", root, Center, "Cài đặt", new Vector2(0f, -212f), size);
+            UiFactory.Button("QuitButton", root, Center, "Thoát", new Vector2(0f, -320f), size).Raises("QuitRequested");
             Text(Rect("Hint", root, Bottom, new Vector2(0f, 36f), new Vector2(1700f, 50f)),
                 "WASD di chuyển   J đánh   Q chém xoáy   1, 2 uống thuốc   E tương tác   I túi đồ   Esc tạm dừng", 28f, new Color(0.94f, 0.9f, 0.82f, 0.75f)).gameObject.AddComponent<DesktopOnly>();
 
             GameObject settingsPanel = BuildSettings(root);
             settingsPanel.SetActive(false);
+            GameObject leaderboardPanel = BuildLeaderboard(root);
+            leaderboardPanel.SetActive(false);
             Inspector.Set(canvas.gameObject.AddComponent<MainMenuView>(), "session", DataBuilder.Session,
+                "leaderboard", DataBuilder.Leaderboard, "highscoreLabel", highscore,
                 "stateChanged", Event<GameStateEventChannel>("GameStateChanged"), "continueButton", resume,
-                "settingsButton", settings, "settingsPanel", settingsPanel);
+                "settingsButton", settings, "leaderboardButton", leaderboard,
+                "settingsPanel", settingsPanel, "leaderboardPanel", leaderboardPanel);
+        }
+
+        private static GameObject BuildLeaderboard(Transform parent)
+        {
+            RectTransform window = Window("LeaderboardPanel", parent, new Vector2(1420f, 920f), "BẢNG XẾP HẠNG", out GameObject root);
+
+            Text(Rect("NameCaption", window, TopLeft, new Vector2(60f, -114f), new Vector2(250f, 60f)), "Tên của bạn:", 32f, Parchment, TextAlignmentOptions.MidlineLeft);
+            TMP_InputField nameInput = InputField("NameInput", window, new Vector2(315f, -118f), new Vector2(380f, 60f), "Nhập tên...");
+            Text(Rect("NameHint", window, TopLeft, new Vector2(720f, -114f), new Vector2(640f, 60f)), "Tên được lưu cho các lượt chơi sau.", 26f, new Color(0.94f, 0.9f, 0.82f, 0.75f), TextAlignmentOptions.MidlineLeft);
+
+            const float tableWidth = 1320f;
+            RectTransform header = Rect("Header", window, TopLeft, new Vector2(50f, -190f), new Vector2(tableWidth, 42f));
+            HeaderCell(header, "HẠNG", 10f, 90f, TextAlignmentOptions.Center);
+            HeaderCell(header, "NGƯỜI CHƠI", 120f, 330f, TextAlignmentOptions.MidlineLeft);
+            HeaderCell(header, "ĐIỂM", 460f, 190f, TextAlignmentOptions.MidlineRight);
+            HeaderCell(header, "CẤP", 660f, 100f, TextAlignmentOptions.Center);
+            HeaderCell(header, "THỜI GIAN", 770f, 150f, TextAlignmentOptions.Center);
+            HeaderCell(header, "KẾT QUẢ", 930f, 190f, TextAlignmentOptions.Center);
+            HeaderCell(header, "NGÀY", 1120f, 200f, TextAlignmentOptions.MidlineRight);
+
+            var rows = new LeaderboardRowView[Leaderboard.Capacity];
+            for (int i = 0; i < rows.Length; i++)
+            {
+                RectTransform row = Rect("Row" + i, window, TopLeft, new Vector2(50f, -238f - i * 54f), new Vector2(tableWidth, 50f));
+                UiFactory.Image(row, "White", new Color(1f, 1f, 1f, i % 2 == 0 ? 0.055f : 0.02f));
+                rows[i] = LeaderboardRow(row);
+                rows[i].gameObject.SetActive(false);
+            }
+
+            TMP_Text empty = Text(Rect("EmptyLabel", window, Top, new Vector2(0f, -440f), new Vector2(1200f, 80f)),
+                "Chưa có thành tích nào. Hãy là người đầu tiên chinh phục hầm ngục!", 36f, Parchment);
+            Button close = UiFactory.Button("LeaderboardCloseButton", window, Bottom, "Đóng", new Vector2(0f, 36f), new Vector2(300f, 86f));
+            Inspector.Set(root.AddComponent<LeaderboardView>(), "leaderboard", DataBuilder.Leaderboard, "session", DataBuilder.Session,
+                "nameInput", nameInput, "rows", rows, "emptyLabel", empty.gameObject, "closeButton", close);
+            return root;
+        }
+
+        private static void HeaderCell(RectTransform header, string text, float x, float width, TextAlignmentOptions alignment)
+        {
+            TMP_Text label = Text(Rect("Header_" + text, header, TopLeft, new Vector2(x, 0f), new Vector2(width, 42f)), text, 24f,
+                new Color(0.94f, 0.9f, 0.82f, 0.7f), alignment, true);
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+        }
+
+        private static LeaderboardRowView LeaderboardRow(RectTransform row)
+        {
+            TMP_Text rank = Text(Rect("Rank", row, TopLeft, new Vector2(10f, 0f), new Vector2(90f, 50f)), "", 32f, Parchment, TextAlignmentOptions.Center, true);
+            TMP_Text name = Text(Rect("Name", row, TopLeft, new Vector2(120f, 0f), new Vector2(330f, 50f)), "", 30f, Parchment, TextAlignmentOptions.MidlineLeft, true);
+            TMP_Text score = Text(Rect("Score", row, TopLeft, new Vector2(460f, 0f), new Vector2(190f, 50f)), "", 32f, Gold, TextAlignmentOptions.MidlineRight, true);
+            TMP_Text level = Text(Rect("Level", row, TopLeft, new Vector2(660f, 0f), new Vector2(100f, 50f)), "", 28f, Parchment, TextAlignmentOptions.Center, true);
+            TMP_Text time = Text(Rect("Time", row, TopLeft, new Vector2(770f, 0f), new Vector2(150f, 50f)), "", 28f, Parchment, TextAlignmentOptions.Center, true);
+            TMP_Text result = Text(Rect("Result", row, TopLeft, new Vector2(930f, 0f), new Vector2(190f, 50f)), "", 26f, Parchment, TextAlignmentOptions.Center, true);
+            TMP_Text date = Text(Rect("Date", row, TopLeft, new Vector2(1120f, 0f), new Vector2(200f, 50f)), "", 24f, Parchment, TextAlignmentOptions.MidlineRight);
+            return Inspector.Set(row.gameObject.AddComponent<LeaderboardRowView>(), "rankLabel", rank, "nameLabel", name, "scoreLabel", score,
+                "levelLabel", level, "timeLabel", time, "resultLabel", result, "dateLabel", date);
         }
 
         private static GameObject BuildHud(Transform parent)
@@ -98,6 +161,8 @@ namespace DungeonAdventure.EditorTools
 
             TMP_Text gold = Counter("Gold", hud, "Icon_Gold", new Vector2(-470f, -38f));
             TMP_Text key = Counter("Key", hud, "Icon_Key", new Vector2(-310f, -38f));
+            TMP_Text highscore = Text(Rect("Highscore", hud, TopRight, new Vector2(-560f, -106f), new Vector2(380f, 42f)),
+                "Kỷ lục: —", 26f, Gold, TextAlignmentOptions.MidlineRight, true);
             IconButton("BagButton", hud, TopRight, "Icon_Bag", new Vector2(-136f, -28f), 88f).Raises("InventoryToggleRequested");
             IconButton("PauseButton", hud, TopRight, "Icon_Pause", new Vector2(-32f, -28f), 88f).Raises("PauseToggleRequested");
 
@@ -114,8 +179,9 @@ namespace DungeonAdventure.EditorTools
             UiFactory.Image(prompt, "Panel", Color.white);
             TMP_Text promptLabel = Text(Stretch("Label", prompt), "Tương tác", 32f, Parchment);
 
-            Inspector.Set(hud.gameObject.AddComponent<HudView>(), "session", DataBuilder.Session,
+            Inspector.Set(hud.gameObject.AddComponent<HudView>(), "session", DataBuilder.Session, "leaderboard", DataBuilder.Leaderboard,
                 "healthPotion", DataBuilder.HealthPotion, "manaPotion", DataBuilder.ManaPotion, "keyItem", DataBuilder.Key,
+                "highscoreLabel", highscore,
                 "skillUsed", Event<FloatEventChannel>("SkillUsed"), "bossHealthChanged", Event<FloatEventChannel>("BossHealthChanged"),
                 "promptChanged", Event<StringEventChannel>("PromptChanged"),
                 "healthFill", health, "healthLabel", healthLabel, "shieldBar", shieldBar, "shieldFill", shield, "shieldLabel", shieldLabel,
@@ -257,22 +323,28 @@ namespace DungeonAdventure.EditorTools
 
         private static GameObject BuildGameOver(Transform parent)
         {
-            RectTransform window = Window("GameOverPanel", parent, new Vector2(760f, 520f), "Bạn đã gục ngã", out GameObject root);
-            Text(Rect("Note", window, Top, new Vector2(0f, -135f), new Vector2(680f, 50f)), "Hầm ngục vẫn còn đó. Thử lại nhé!", 32f, Parchment);
+            RectTransform window = Window("GameOverPanel", parent, new Vector2(780f, 560f), "Bạn đã gục ngã", out GameObject root);
+            Text(Rect("Note", window, Top, new Vector2(0f, -128f), new Vector2(700f, 50f)), "Hầm ngục vẫn còn đó. Thử lại nhé!", 32f, Parchment);
+            TMP_Text score = Text(Rect("Score", window, Top, new Vector2(0f, -192f), new Vector2(700f, 56f)), "", 34f, Gold, TextAlignmentOptions.Center, true);
             var size = new Vector2(440f, 92f);
-            Button retry = UiFactory.Button("RetryButton", window, Center, "Chơi lại", new Vector2(0f, -20f), size).Raises("ContinueRequested");
-            UiFactory.Button("MenuButton", window, Center, "Về menu chính", new Vector2(0f, -135f), size).Raises("MainMenuRequested");
-            Inspector.Set(root.AddComponent<GameOverView>(), "session", DataBuilder.Session, "retryButton", retry);
+            Button retry = UiFactory.Button("RetryButton", window, Center, "Chơi lại", new Vector2(0f, -42f), size).Raises("ContinueRequested");
+            UiFactory.Button("MenuButton", window, Center, "Về menu chính", new Vector2(0f, -154f), size).Raises("MainMenuRequested");
+            Inspector.Set(root.AddComponent<GameOverView>(), "session", DataBuilder.Session, "leaderboard", DataBuilder.Leaderboard,
+                "retryButton", retry, "scoreLabel", score);
             return root;
         }
 
         private static GameObject BuildVictory(Transform parent)
         {
-            RectTransform window = Window("VictoryPanel", parent, new Vector2(860f, 640f), "CHIẾN THẮNG!", out GameObject root);
-            Text(Rect("Note", window, Top, new Vector2(0f, -135f), new Vector2(780f, 50f)), "Chúa Ngục đã bị đánh bại", 34f, Parchment);
-            TMP_Text summary = Text(Rect("Summary", window, Center, new Vector2(0f, 10f), new Vector2(700f, 190f)), "", 38f, Gold);
-            UiFactory.Button("MenuButton", window, Bottom, "Về menu chính", new Vector2(0f, 60f), new Vector2(440f, 92f)).Raises("MainMenuRequested");
-            Inspector.Set(root.AddComponent<VictoryView>(), "session", DataBuilder.Session, "summaryLabel", summary);
+            RectTransform window = Window("VictoryPanel", parent, new Vector2(1040f, 800f), "CHIẾN THẮNG!", out GameObject root);
+            Text(Rect("Note", window, Top, new Vector2(0f, -122f), new Vector2(940f, 50f)), "Chúa Ngục đã bị đánh bại", 34f, Parchment);
+            TMP_Text score = Text(Rect("Score", window, Top, new Vector2(0f, -186f), new Vector2(940f, 72f)), "", 56f, Gold, TextAlignmentOptions.Center, true);
+            TMP_Text breakdown = Text(Rect("Breakdown", window, Top, new Vector2(0f, -268f), new Vector2(960f, 100f)), "", 28f, Parchment, TextAlignmentOptions.Top);
+            TMP_Text rank = Text(Rect("Rank", window, Top, new Vector2(0f, -382f), new Vector2(940f, 60f)), "", 40f, Gold, TextAlignmentOptions.Center, true);
+            TMP_Text summary = Text(Rect("Summary", window, Top, new Vector2(0f, -462f), new Vector2(940f, 150f)), "", 34f, Parchment, TextAlignmentOptions.Top);
+            UiFactory.Button("MenuButton", window, Bottom, "Về menu chính", new Vector2(0f, 48f), new Vector2(440f, 92f)).Raises("MainMenuRequested");
+            Inspector.Set(root.AddComponent<VictoryView>(), "session", DataBuilder.Session, "leaderboard", DataBuilder.Leaderboard,
+                "summaryLabel", summary, "scoreLabel", score, "breakdownLabel", breakdown, "rankLabel", rank);
             return root;
         }
 

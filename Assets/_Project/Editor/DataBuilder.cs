@@ -4,6 +4,7 @@ using DungeonAdventure.Enemy;
 using DungeonAdventure.Items;
 using DungeonAdventure.Player;
 using DungeonAdventure.SaveSystem;
+using DungeonAdventure.Scoring;
 using UnityEngine.InputSystem;
 
 namespace DungeonAdventure.EditorTools
@@ -19,6 +20,7 @@ namespace DungeonAdventure.EditorTools
         public static ItemData VitalityRing => ProjectAssets.Asset<EquipmentData>(ProjectAssets.Data + "Items/VitalityRing.asset");
         public static PlayerConfig Config => ProjectAssets.Asset<PlayerConfig>(ProjectAssets.Data + "Player/PlayerConfig.asset");
         public static GameSession Session => ProjectAssets.Asset<GameSession>(ProjectAssets.Data + "Player/GameSession.asset");
+        public static LeaderboardService Leaderboard => ProjectAssets.Asset<LeaderboardService>(ProjectAssets.Data + "Player/Leaderboard.asset");
         public static InputReader Input => ProjectAssets.Asset<InputReader>(ProjectAssets.Data + "Player/InputReader.asset");
         public static TransformAnchor PlayerAnchor => ProjectAssets.Asset<TransformAnchor>(ProjectAssets.Data + "Player/PlayerAnchor.asset");
         public static GameSettings Settings => ProjectAssets.Asset<GameSettings>(ProjectAssets.Data + "Player/GameSettings.asset");

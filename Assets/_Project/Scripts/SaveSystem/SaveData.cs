@@ -10,6 +10,9 @@ namespace DungeonAdventure.SaveSystem
         public const int CurrentVersion = 1;
 
         public int version = CurrentVersion;
+
+        /// <summary>Mã lượt chơi để gom thành tích trên bảng xếp hạng; bản lưu cũ có thể không có.</summary>
+        public string runId;
         public string scene;
         public string spawnPoint;
         public float playTime;

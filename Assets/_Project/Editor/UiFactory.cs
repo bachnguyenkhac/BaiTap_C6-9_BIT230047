@@ -1,4 +1,5 @@
 using DungeonAdventure.Core;
+using DungeonAdventure.Scoring;
 using DungeonAdventure.UI;
 using TMPro;
 using UnityEngine;
@@ -177,6 +178,33 @@ namespace DungeonAdventure.EditorTools
             toggle.targetGraphic = boxImage;
             toggle.graphic = check;
             return toggle;
+        }
+
+        /// <summary>Ô nhập chữ một dòng theo phong cách chung, dùng cho tên trên bảng xếp hạng.</summary>
+        public static TMP_InputField InputField(string name, Transform parent, Vector2 position, Vector2 size, string placeholderText,
+            int characterLimit = LeaderboardService.MaxNameLength)
+        {
+            RectTransform rect = Rect(name, parent, new Vector2(0f, 1f), position, size);
+            Image(rect, "Slot", Color.white, true);
+            RectTransform viewport = Stretch("Text Area", rect, 12f);
+            viewport.gameObject.AddComponent<RectMask2D>();
+            float fontSize = Mathf.Min(34f, size.y * 0.5f);
+            TextMeshProUGUI text = Text(Stretch("Text", viewport), string.Empty, fontSize, Parchment, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI placeholder = Text(Stretch("Placeholder", viewport), placeholderText, fontSize,
+                new Color(0.94f, 0.9f, 0.82f, 0.4f), TextAlignmentOptions.MidlineLeft);
+
+            var input = rect.gameObject.AddComponent<TMP_InputField>();
+            input.textViewport = viewport;
+            input.textComponent = text;
+            input.placeholder = placeholder;
+            input.characterLimit = characterLimit;
+            input.lineType = TMP_InputField.LineType.SingleLine;
+            input.contentType = TMP_InputField.ContentType.Standard;
+            input.richText = false;
+            input.customCaretColor = true;
+            input.caretColor = Gold;
+            input.selectionColor = new Color(0.91f, 0.73f, 0.29f, 0.35f);
+            return input;
         }
 
         public static GameObject TouchButton(string name, Transform parent, string icon, Vector2 position, float size, string control)

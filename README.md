@@ -31,6 +31,7 @@ Game được xây dựng hoàn toàn bằng code: dữ liệu cân bằng, Pref
 - **Giao diện đầy đủ**: HUD, menu chính, cài đặt, tạm dừng, túi đồ, bàn thờ nâng cấp, thua cuộc, chiến thắng, thông báo (toast).
 - **Hỗ trợ Windows và Android**: bàn phím + chuột, gamepad, và bộ điều khiển cảm ứng (joystick ảo, nút bấm trên màn hình) có tự canh Safe Area.
 - **Lưu tiến trình** vào file JSON, tự động lưu khi vào tầng mới, lưu thủ công tại tinh thể lưu; **lưu cài đặt** bằng `PlayerPrefs`.
+- **Điểm số, kỷ lục và bảng xếp hạng**: mỗi lượt chơi được tính điểm theo cấp độ, vàng, nâng cấp, trang bị, thưởng hạ Boss và thưởng thời gian; lưu **top 10** vào `leaderboard.json`; hiển thị kỷ lục trên HUD/menu chính và bảng xếp hạng kèm ô đổi tên người chơi.
 
 ## Điều khiển
 
@@ -62,6 +63,9 @@ Bootstrap (giữ GameManager, SaveManager, nhân vật xuyên màn)
                                                                                    (xóa bản lưu)
 Player chết ──► Game Over ──► Thử lại (từ bản lưu gần nhất) hoặc về Main Menu
 ```
+
+- Khi thắng Boss hoặc thua cuộc, điểm của lượt chơi được ghi vào bảng xếp hạng trước khi hiện màn hình kết quả. Thắng thì bản lưu bị xóa; thua thì giữ bản lưu để **Thử lại** hoặc **Tiếp tục**.
+- Menu chính có thêm **Bảng xếp hạng** và dòng **Kỷ lục** (điểm cao nhất hiện có); HUD trong màn chơi cũng hiện kỷ lục hiện tại.
 
 ## Hướng dẫn chạy và build
 
@@ -181,13 +185,15 @@ Không đủ vàng thì nút tương ứng bị khóa; giá của mọi loại n
 
 - Đường dẫn: `Application.persistentDataPath/save.json` (trên Windows: `%USERPROFILE%\AppData\LocalLow\...`; trên Android: thư mục dữ liệu riêng của ứng dụng).
 - Ghi/đọc bằng `JsonUtility`, kiểm tra lỗi an toàn: file hỏng hoặc thiếu thì bỏ qua, không làm treo game.
-- Nội dung chính: phiên bản, Scene hiện tại, điểm hồi sinh, thời gian chơi, cấp, kinh nghiệm, máu, mana, vàng, số lần nâng cấp máu/tấn công/phòng thủ, danh sách vật phẩm trong túi (theo `id` và số lượng), danh sách trang bị đang mặc, danh sách đối tượng đã hoàn thành (rương đã mở, cửa đã mở…).
+- Nội dung chính: phiên bản, mã lượt chơi (`runId`), Scene hiện tại, điểm hồi sinh, thời gian chơi, cấp, kinh nghiệm, máu, mana, vàng, số lần nâng cấp máu/tấn công/phòng thủ, danh sách vật phẩm trong túi (theo `id` và số lượng), danh sách trang bị đang mặc, danh sách đối tượng đã hoàn thành (rương đã mở, cửa đã mở…).
+- Bản lưu cũ chưa có `runId` vẫn đọc được bình thường; khi nạp, game tự sinh mã lượt mới cho lần chơi đó.
 
 Ví dụ rút gọn:
 
 ```json
 {
   "version": 1,
+  "runId": "9f2c1a7d4b8e4c6fa1d2e3f4a5b6c7d8",
   "scene": "Dungeon_02",
   "spawnPoint": "",
   "level": 3,
@@ -212,6 +218,27 @@ Ví dụ rút gọn:
 - Âm lượng nhạc nền (mặc định 0,6) và âm lượng hiệu ứng (mặc định 0,8) lưu bằng `PlayerPrefs` với khóa `audio.music`, `audio.sfx`; có trong menu chính và bảng tạm dừng.
 - Tùy chọn toàn màn hình chỉ hiển thị trên máy tính.
 - Màn hình Chiến thắng hiển thị thống kê: thời gian chơi, cấp độ, vàng.
+
+### Điểm số, kỷ lục và bảng xếp hạng
+
+- **Công thức điểm** (tính khi lượt chơi kết thúc):
+  `Điểm = Cấp × 200 + Vàng + Số lần nâng cấp × 150 + Số trang bị đang mặc × 100 + Thưởng hạ Boss + Thưởng thời gian`
+  - **Cấp**: cấp độ nhân vật (tối đa 10).
+  - **Vàng**: số vàng đang có khi kết thúc.
+  - **Số lần nâng cấp**: tổng số lần đã mua ở bàn thờ (máu + tấn công + phòng thủ).
+  - **Số trang bị đang mặc**: đếm các món trong 3 ô Vũ khí / Giáp / Trang sức.
+  - **Thưởng hạ Boss**: `+5000` khi thắng; `0` khi thua.
+  - **Thưởng thời gian** (chỉ khi thắng): `max(0, 1800 − thời gian chơi tính bằng giây)`; khi thua không có thưởng thời gian.
+- **Bảng xếp hạng** lưu tối đa **10 thành tích** trong `Application.persistentDataPath/leaderboard.json`, sắp xếp điểm giảm dần. Hòa điểm thì ưu tiên lượt thắng, rồi thời gian chơi ngắn hơn, rồi lượt lập sớm hơn.
+- **Mỗi lượt chơi (`runId`) chỉ chiếm một dòng**: chơi lại từ bản lưu sau khi chết rồi đạt điểm cao hơn sẽ thay dòng cũ; nếu thấp hơn thì giữ thành tích cũ.
+- **Kỷ lục mới** khi lượt chơi đứng hạng 1 với điểm cao hơn kỷ lục trước đó.
+- **Giao diện**:
+  - Menu chính: hiện kỷ lục ở góc trên phải; nút **Bảng xếp hạng** mở bảng top 10 (Hạng, Người chơi, Điểm, Cấp, Thời gian, Kết quả, Ngày) và ô nhập tên người chơi. Tên được lưu bằng `PlayerPrefs` khóa `leaderboard.playerName`, mặc định **Mạo hiểm giả**, tối đa 16 ký tự.
+  - Màn hình **Chiến thắng**: hiện điểm, cách tính điểm chi tiết, hạng hoặc thông báo kỷ lục mới, kèm thống kê thời gian/cấp/vàng.
+  - Màn hình **Game Over**: hiện điểm, hạng hoặc kỷ lục mới.
+  - **HUD**: hiện kỷ lục hiện tại dưới bộ đếm vàng/chìa khóa.
+- File hỏng hoặc thiếu trường `entries` bị bỏ qua an toàn; ghi ra file tạm rồi thay thế để tránh hỏng khi bị ngắt giữa chừng.
+- Các lớp xử lý nằm ở `Assets/_Project/Scripts/Scoring/`: `ScoreRules`, `ScoreBreakdown`, `ScoreEntry`, `Leaderboard`, `LeaderboardData`, `LeaderboardStorage`, `LeaderboardService`.
 
 ## Kiến trúc và cấu trúc dự án
 
@@ -250,15 +277,16 @@ README.md, CREDITS.md
 | `Items` | `ItemData`, `ConsumableData`, `EquipmentData`, `ItemDatabase`, `ItemPickup`, `Chest`, `LockedDoor`, `SavePoint`, `UpgradeAltar`, `LevelExit`, `SpikeTrap`, `ArrowTrap` |
 | `Inventory` | `Inventory`, `InventorySlot`, `EquipmentSlots`, `Wallet`, `ItemUser` |
 | `Managers` | `GameManager` (luồng game, trạng thái, tạm dừng), `SceneLoader`, `AudioManager`, `CameraFollow`, `LevelController`, `MusicStarter`, `BootstrapLoader` |
-| `SaveSystem` | `GameSession`, `PlayerProfile` được lưu/khôi phục qua `SaveData`, `JsonFileStorage`, `SaveManager` |
-| `UI` | `HudView`, `MainMenuView`, `SettingsView`, `PauseView`, `InventoryView`, `InventorySlotView`, `UpgradeView`, `GameOverView`, `VictoryView`, `ToastView`, `TouchControls`, `SafeAreaFitter`, `UIManager`, `RaiseEventButton`, `ButtonSound` |
+| `SaveSystem` | `GameSession`, `PlayerProfile` được lưu/khôi phục qua `SaveData` (kèm `runId`), `JsonFileStorage`, `SaveManager` |
+| `Scoring` | `ScoreRules`, `ScoreBreakdown`, `ScoreEntry`, `Leaderboard`, `LeaderboardData`, `LeaderboardStorage`, `LeaderboardService` |
+| `UI` | `HudView`, `MainMenuView`, `SettingsView`, `PauseView`, `InventoryView`, `InventorySlotView`, `UpgradeView`, `GameOverView`, `VictoryView`, `LeaderboardView`, `LeaderboardRowView`, `ToastView`, `TouchControls`, `SafeAreaFitter`, `UIManager`, `RaiseEventButton`, `ButtonSound` |
 
 ### Scene
 
 | Scene | Vai trò |
 | --- | --- |
 | `Bootstrap` | Scene gốc luôn tồn tại: chứa `GameManager`, `SaveManager`, `AudioManager`, `SceneLoader`, nhân vật và các kênh sự kiện dùng chung |
-| `MainMenu` | Menu chính (Chơi mới, Tiếp tục, Cài đặt, Thoát) |
+| `MainMenu` | Menu chính (Chơi mới, Tiếp tục, Bảng xếp hạng, Cài đặt, Thoát) |
 | `Dungeon_01` | Tầng 1 – Lối vào hầm ngục |
 | `Dungeon_02` | Tầng 2 – Hành lang cạm bẫy |
 | `Dungeon_Boss` | Tầng 3 – Sảnh Chúa Ngục |
@@ -268,8 +296,8 @@ Các Scene nội dung được nạp chồng (additive) lên `Bootstrap` và tha
 ### Kiến trúc mã nguồn
 
 - **Kênh sự kiện bằng ScriptableObject**: các hệ thống không tham chiếu trực tiếp lẫn nhau mà phát/nhận qua `GameEventChannel`, `StringEventChannel`, `IntEventChannel`, `FloatEventChannel`, `AudioClipEventChannel`, `GameStateEventChannel`… Nhờ đó có thể thay UI, âm thanh hay logic mà không sửa nơi phát sự kiện.
-- **Không dùng Singleton**: các dịch vụ dùng chung (`GameSession`, `GameSettings`, `PlayerConfig`, `InputReader`…) là ScriptableObject được gán qua Inspector; thành phần cảnh sống trong `Bootstrap`.
-- **Tách logic thuần C# khỏi MonoBehaviour**: `PlayerProfile`, `Inventory`, `EquipmentSlots`, `Wallet`, `ProgressionRules`, `StatBlock`, `DamageCalculator`, `SaveData`, `GameSession`… xử lý bằng C# thuần nên viết unit test trực tiếp, không cần vào Play Mode.
+- **Không dùng Singleton**: các dịch vụ dùng chung (`GameSession`, `GameSettings`, `PlayerConfig`, `InputReader`, `LeaderboardService`…) là ScriptableObject được gán qua Inspector; thành phần cảnh sống trong `Bootstrap`.
+- **Tách logic thuần C# khỏi MonoBehaviour**: `PlayerProfile`, `Inventory`, `EquipmentSlots`, `Wallet`, `ProgressionRules`, `StatBlock`, `DamageCalculator`, `SaveData`, `GameSession`, `ScoreRules`, `Leaderboard`… xử lý bằng C# thuần nên viết unit test trực tiếp, không cần vào Play Mode.
 - **Dữ liệu hướng cấu hình**: toàn bộ chỉ số cân bằng (vật phẩm, quái, nhân vật) nằm trong asset ScriptableObject ở `Assets/_Project/ScriptableObjects/`, dễ chỉnh sửa hoặc dựng lại từ code bằng `DataBuilder`.
 - **Máy trạng thái cho quái**: mỗi trạng thái là một lớp riêng cài `IEnemyState`, chuyển trạng thái qua `EnemyStateMachine`.
 - **Object Pool**: đạn, hiệu ứng, số sát thương dùng `ComponentPool` / `ProjectilePool` / `EffectPool` để tái sử dụng Prefab thay vì liên tục khởi tạo/hủy.
@@ -280,9 +308,9 @@ Các Scene nội dung được nạp chồng (additive) lên `Bootstrap` và tha
 ## Các phần đã thực hiện theo đề bài
 
 - **Sprites & Animations:** sprite renderer, sprite sheet pixel art và các clip hoạt ảnh cho Player, Slime, Goblin, Skeleton, Mage, Boss (đi, đánh, trúng đòn, chết…); Animator Controller có tham số và chuyển trạng thái; hiệu ứng VFX một lần và số sát thương bay lên.
-- **UI:** HUD hiển thị máu, máu ảo, mana, thanh kinh nghiệm, cấp độ, vàng, chìa khóa, số lượng thuốc, thời gian hồi kỹ năng, thanh máu Boss, gợi ý tương tác và thông báo; menu chính, cài đặt, tạm dừng, túi đồ, bàn thờ nâng cấp, Game Over, Victory; bộ nút cảm ứng và `SafeAreaFitter`.
+- **UI:** HUD hiển thị máu, máu ảo, mana, thanh kinh nghiệm, cấp độ, vàng, chìa khóa, kỷ lục, số lượng thuốc, thời gian hồi kỹ năng, thanh máu Boss, gợi ý tương tác và thông báo; menu chính, cài đặt, tạm dừng, túi đồ, bàn thờ nâng cấp, Game Over, Victory; bảng xếp hạng top 10 kèm ô đổi tên người chơi; bộ nút cảm ứng và `SafeAreaFitter`.
 - **Prefabs:** Prefab cho nhân vật, 5 loại quái, đạn (Arrow, Fireball), vật phẩm và rương, bẫy, tinh thể lưu, bàn thờ, cổng ra, VFX và UI. Quái được sinh ra bằng `Instantiate` từ Prefab; đạn và hiệu ứng được tái sử dụng qua pool.
-- **Lưu trữ:** `PlayerPrefs` lưu cài đặt âm thanh; `SaveData` kết hợp `JsonUtility` và file `save.json` trong `Application.persistentDataPath` để lưu/tải tiến trình chơi.
+- **Lưu trữ:** `PlayerPrefs` lưu cài đặt âm thanh và tên người chơi; `SaveData` kết hợp `JsonUtility` và file `save.json` trong `Application.persistentDataPath` để lưu/tải tiến trình chơi; `leaderboard.json` lưu top 10 thành tích (điểm, tên, cấp, vàng, thời gian, kết quả, ngày).
 
 ## Kiểm thử và công cụ Editor
 
@@ -290,25 +318,26 @@ Trong menu **Dungeon Adventure** của Unity Editor:
 
 | Lệnh menu | Chức năng | Kết quả |
 | --- | --- | --- |
-| **Test → Unit tests and full playthrough** | Chạy toàn bộ unit test EditMode, sau đó một bot dùng gamepad ảo chơi từ menu tới khi thắng | `Logs/DungeonAdventure/playthrough.txt` và ảnh chụp từng mốc (`1-mainmenu.png`, `5-upgrade.png`, `7-boss.png`, `8-victory.png`…) |
+| **Test → Unit tests and full playthrough** | Chạy toàn bộ unit test EditMode, sau đó một bot dùng gamepad ảo chơi từ menu tới khi thắng, mở bảng xếp hạng và kiểm tra kỷ lục/thứ hạng | `Logs/DungeonAdventure/playthrough.txt` và ảnh chụp từng mốc (`1-mainmenu.png`, `5-upgrade.png`, `7-boss.png`, `8-victory.png`, `9-leaderboard.png`…) |
 | **Test → Wall collisions** | Đẩy nhân vật vào mọi mặt tường và vật cản ở cả 3 màn, cho quái lao và bắn đạn vào tường | `Logs/DungeonAdventure/walls.txt` |
 | **Test → Touch controls** | Dùng ngón tay ảo chạm thử joystick và mọi nút cảm ứng ở tỉ lệ màn hình 20:9 | `Logs/DungeonAdventure/touch.txt` |
-| **Test → Delete save file** | Xóa file lưu hiện tại | – |
+| **Test → Delete save file** | Xóa file lưu và bảng xếp hạng hiện tại | – |
 | **Build Windows**, **Build Android APK** | Xuất bản Windows / APK Android | `Logs/DungeonAdventure/build-*.txt` |
 | **Rebuild all content** | Dựng lại toàn bộ Prefab, dữ liệu, UI và Scene từ code | `Logs/DungeonAdventure/build-content.txt` |
 
-**Unit test EditMode** (`Assets/_Project/Tests/EditMode`, chạy bằng Test Runner hoặc qua bot):
+**58 unit test EditMode** (`Assets/_Project/Tests/EditMode`, chạy bằng Test Runner hoặc qua bot):
 
 - `CombatTests`: công thức sát thương, chết một lần, hồi máu tối đa, máu ảo hấp thụ sát thương trước máu thật, nạp máu ảo khi mặc giáp, di chuyển 4 hướng.
 - `ProgressionTests`: kinh nghiệm lên cấp, chỉ số theo cấp, giới hạn cấp tối đa, giá nâng cấp, trang bị thay thế món cũ, tự mặc từ túi, xếp chồng túi đồ, chỉ số với Kiếm sắt + Giáp da (+24 tấn công, +4 phòng thủ, +40 máu tối đa, +30 máu ảo).
-- `SaveTests`: lưu rồi đọc lại giữ nguyên tiến trình, file hỏng bị từ chối an toàn, file không tồn tại trả về thất bại.
+- `SaveTests`: lưu rồi đọc lại giữ nguyên tiến trình, file hỏng bị từ chối an toàn, file không tồn tại trả về thất bại, bản lưu cũ không có `runId` vẫn đọc được, `runId` được giữ nguyên sau khi lưu/đọc.
+- `LeaderboardTests`: công thức điểm khi thắng/thua, giới hạn thưởng thời gian, đếm trang bị đang mặc, sắp xếp top 10, hòa điểm ưu tiên thắng/thời gian/ngày, ghi đè cùng `runId` chỉ khi tốt hơn, nhận diện kỷ lục mới, định dạng số/thời gian, đọc/ghi `leaderboard.json` và từ chối file hỏng/thiếu `entries`.
 - `EventChannelTests`: phát sự kiện, hủy đăng ký, không có listener không lỗi.
 - `PathfinderTests`: tìm đường vòng qua tường với đường đi ngắn nhất, ô bị chặn trả về thất bại.
 - `ProjectSetupTests`: Input Actions có binding bàn phím + gamepad, phím không trùng nhau và Chém xoáy dùng Q, tường có collider ở mọi ô, danh sách Scene build bắt đầu bằng `Bootstrap` và có đủ các Scene nội dung.
 
 > Lưu ý: **Rebuild all content** ghi đè mọi chỉnh sửa tay trong Prefab, ScriptableObject và Scene do công cụ quản lý. Nếu sửa tay trong Unity, đừng chạy lại lệnh này trừ khi muốn dựng lại từ code.
 >
-> Khi chạy bot kiểm thử, file lưu của người chơi được cất tạm và trả lại sau khi chạy xong.
+> Khi chạy bot kiểm thử, file lưu và bảng xếp hạng của người chơi được cất tạm và trả lại sau khi chạy xong.
 
 ## Hình ảnh và âm thanh
 

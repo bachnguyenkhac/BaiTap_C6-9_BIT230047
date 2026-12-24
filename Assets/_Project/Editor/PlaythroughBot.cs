@@ -10,6 +10,7 @@ using DungeonAdventure.Items;
 using DungeonAdventure.Managers;
 using DungeonAdventure.Player;
 using DungeonAdventure.SaveSystem;
+using DungeonAdventure.Scoring;
 using DungeonAdventure.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -236,6 +237,18 @@ namespace DungeonAdventure.EditorTools
                     {
                         bool canContinue = Find("ContinueButton").interactable;
                         Log(canContinue ? "FAILED: còn nút Tiếp tục sau khi thắng" : "PASS Victory xóa bản lưu, về menu");
+                        if (!ShotsTaken.Contains("9-leaderboard"))
+                        {
+                            Press("LeaderboardButton");
+                            ShotOnce("9-leaderboard");
+                            return;
+                        }
+
+                        ScoreEntry best = DataBuilder.Leaderboard.BestEntry;
+                        bool ok = best != null && best.victory && DataBuilder.Leaderboard.Count == 1 && DataBuilder.Leaderboard.LastPlacement.IsNewRecord;
+                        Log(ok
+                            ? $"PASS Bảng xếp hạng: hạng 1 {best.playerName} {best.FormattedScore} điểm, {best.FormattedTime}"
+                            : $"FAILED: bảng xếp hạng sau khi thắng không đúng (count={DataBuilder.Leaderboard.Count})");
                         Finish("DONE deaths=" + deaths);
                         return;
                     }
@@ -253,7 +266,15 @@ namespace DungeonAdventure.EditorTools
                             return;
                         }
 
-                        Press("CloseButton");
+                        if (!ShotsTaken.Contains("1c-leaderboard"))
+                        {
+                            Press("CloseButton");
+                            Press("LeaderboardButton");
+                            ShotOnce("1c-leaderboard");
+                            return;
+                        }
+
+                        Press("LeaderboardCloseButton");
                         Press("NewGameButton");
                     }
 
