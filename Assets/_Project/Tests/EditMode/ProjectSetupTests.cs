@@ -20,6 +20,8 @@ namespace DungeonAdventure.Tests
         [TestCase("Gameplay/UseHealthPotion")]
         [TestCase("Gameplay/UseManaPotion")]
         [TestCase("Gameplay/Interact")]
+        [TestCase("Gameplay/SelectMelee")]
+        [TestCase("Gameplay/SelectBow")]
         [TestCase("System/Inventory")]
         [TestCase("System/Pause")]
         public void InputAction_HasKeyboardAndGamepadBinding(string actionPath)
@@ -32,6 +34,18 @@ namespace DungeonAdventure.Tests
             Assert.IsTrue(action.bindings.Any(b => b.effectivePath.StartsWith("<Keyboard>")), "Thiếu phím.");
             // Nút cảm ứng trên Android giả lập gamepad, nên thiếu gamepad nghĩa là Android không bấm được.
             Assert.IsTrue(action.bindings.Any(b => b.effectivePath.StartsWith("<Gamepad>")), "Thiếu gamepad.");
+        }
+
+        [TestCase("Gameplay/SelectMelee", "<Keyboard>/1")]
+        [TestCase("Gameplay/SelectBow", "<Keyboard>/2")]
+        [TestCase("Gameplay/UseHealthPotion", "<Keyboard>/k")]
+        [TestCase("Gameplay/UseManaPotion", "<Keyboard>/l")]
+        public void KeyboardLayout_MatchesDesign(string actionPath, string key)
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<InputActionAsset>(ActionsPath);
+            string[] keys = asset.FindAction(actionPath, true).bindings.Select(b => b.effectivePath)
+                .Where(path => path.StartsWith("<Keyboard>")).ToArray();
+            CollectionAssert.AreEqual(new[] { key }, keys);
         }
 
         [Test]

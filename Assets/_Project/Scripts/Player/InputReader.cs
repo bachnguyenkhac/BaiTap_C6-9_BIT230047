@@ -27,6 +27,8 @@ namespace DungeonAdventure.Player
         public event Action HealthPotionPressed;
         public event Action ManaPotionPressed;
         public event Action InteractPressed;
+        public event Action MeleeSelected;
+        public event Action BowSelected;
         public event Action InventoryPressed;
         public event Action PausePressed;
 
@@ -61,6 +63,8 @@ namespace DungeonAdventure.Player
             gameplayMap.FindAction("UseHealthPotion", true).performed += OnHealthPotion;
             gameplayMap.FindAction("UseManaPotion", true).performed += OnManaPotion;
             gameplayMap.FindAction("Interact", true).performed += OnInteract;
+            gameplayMap.FindAction("SelectMelee", true).performed += OnSelectMelee;
+            gameplayMap.FindAction("SelectBow", true).performed += OnSelectBow;
             systemMap.FindAction("Inventory", true).performed += OnInventory;
             systemMap.FindAction("Pause", true).performed += OnPause;
 
@@ -82,6 +86,8 @@ namespace DungeonAdventure.Player
             gameplayMap.FindAction("UseHealthPotion", true).performed -= OnHealthPotion;
             gameplayMap.FindAction("UseManaPotion", true).performed -= OnManaPotion;
             gameplayMap.FindAction("Interact", true).performed -= OnInteract;
+            gameplayMap.FindAction("SelectMelee", true).performed -= OnSelectMelee;
+            gameplayMap.FindAction("SelectBow", true).performed -= OnSelectBow;
             systemMap.FindAction("Inventory", true).performed -= OnInventory;
             systemMap.FindAction("Pause", true).performed -= OnPause;
 
@@ -123,6 +129,8 @@ namespace DungeonAdventure.Player
         private void OnHealthPotion(InputAction.CallbackContext _) => HealthPotionPressed?.Invoke();
         private void OnManaPotion(InputAction.CallbackContext _) => ManaPotionPressed?.Invoke();
         private void OnInteract(InputAction.CallbackContext _) => InteractPressed?.Invoke();
+        private void OnSelectMelee(InputAction.CallbackContext _) => MeleeSelected?.Invoke();
+        private void OnSelectBow(InputAction.CallbackContext _) => BowSelected?.Invoke();
         private void OnInventory(InputAction.CallbackContext _) => InventoryPressed?.Invoke();
         private void OnPause(InputAction.CallbackContext _) => PausePressed?.Invoke();
     }
