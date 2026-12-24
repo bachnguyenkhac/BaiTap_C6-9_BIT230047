@@ -13,6 +13,9 @@ namespace DungeonAdventure.Items
     {
         Weapon,
         Armor,
-        Accessory
+        Accessory,
+
+        // Thêm ở cuối vì giá trị số đã được ghi trong các asset trang bị.
+        Ranged
     }
 }

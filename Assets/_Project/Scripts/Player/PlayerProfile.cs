@@ -22,6 +22,7 @@ namespace DungeonAdventure.Player
         public int health;
         private int shield;
         private int mana;
+        private WeaponSlot selectedWeapon;
 
         public PlayerProfile()
         {
@@ -68,6 +69,20 @@ namespace DungeonAdventure.Player
         {
             get => mana;
             set => Set(ref mana, value);
+        }
+
+        /// <summary>Vũ khí dùng cho đòn đánh thường, đổi bằng phím 1 và 2.</summary>
+        public WeaponSlot SelectedWeapon
+        {
+            get => selectedWeapon;
+            set
+            {
+                if (selectedWeapon != value)
+                {
+                    selectedWeapon = value;
+                    NotifyChanged();
+                }
+            }
         }
 
         /// <returns>Số cấp vừa tăng.</returns>

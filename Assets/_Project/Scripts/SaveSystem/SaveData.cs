@@ -26,6 +26,9 @@ namespace DungeonAdventure.SaveSystem
         public int attackUpgrades;
         public int defenseUpgrades;
 
+        /// <summary>Vũ khí đang chọn (WeaponSlot); bản lưu cũ không có nên mặc định là kiếm.</summary>
+        public int selectedWeapon;
+
         public List<ItemEntry> inventory = new List<ItemEntry>();
         public List<string> equipment = new List<string>();
         public List<string> completedObjects = new List<string>();

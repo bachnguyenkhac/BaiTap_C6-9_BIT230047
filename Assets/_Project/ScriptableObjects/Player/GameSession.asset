@@ -14,3 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: DungeonAdventure.Runtime::DungeonAdventure.SaveSystem.GameSession
   config: {fileID: 11400000, guid: 9e01cf8d21f83994a8d8b4cd150519e5, type: 2}
   itemDatabase: {fileID: 11400000, guid: eac7838513dd62845bc98f0a89fd7501, type: 2}
+  startingEquipment:
+  - {fileID: 11400000, guid: 31f62ca7c1365114d93705518fa20103, type: 2}

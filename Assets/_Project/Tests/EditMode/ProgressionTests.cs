@@ -88,5 +88,32 @@ namespace DungeonAdventure.Tests
             Assert.IsNull(slots.Equip(TestData.Sword));
             Assert.AreSame(TestData.Sword, slots.Equip(TestData.Sword));
         }
+
+        [Test]
+        public void BowAndSword_DoNotBoostEachOther()
+        {
+            var profile = new PlayerProfile();
+            profile.Equipment.Equip(TestData.Bow);
+            StatBlock start = ProgressionRules.CalculateStats(profile, Config);
+            Assert.AreEqual(12, start.Attack);
+            Assert.AreEqual(18, start.BowAttack);
+
+            profile.Equipment.Equip(TestData.Sword);
+            StatBlock armed = ProgressionRules.CalculateStats(profile, Config);
+            Assert.AreEqual(36, armed.Attack);
+            Assert.AreEqual(18, armed.BowAttack);
+        }
+
+        [Test]
+        public void SelectingWeapon_NotifiesOnlyWhenChanged()
+        {
+            var profile = new PlayerProfile();
+            int changes = 0;
+            profile.Changed += () => changes++;
+            Assert.AreEqual(WeaponSlot.Melee, profile.SelectedWeapon);
+            profile.SelectedWeapon = WeaponSlot.Bow;
+            profile.SelectedWeapon = WeaponSlot.Bow;
+            Assert.AreEqual(1, changes);
+        }
     }
 }

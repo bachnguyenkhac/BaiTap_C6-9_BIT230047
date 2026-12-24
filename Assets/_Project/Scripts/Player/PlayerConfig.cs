@@ -26,6 +26,13 @@ namespace DungeonAdventure.Player
         [Min(0f)] public float attackReach = 0.85f;
         [Min(0f)] public float attackKnockback = 5f;
 
+        [Header("Bắn cung")]
+        [Min(0.05f)] public float bowCooldown = 0.7f;
+        [Tooltip("Thời gian giương cung trước khi tên rời dây.")]
+        [Min(0f)] public float bowWindup = 0.15f;
+        [Min(0f)] public float bowRecovery = 0.15f;
+        [Min(1f)] public float arrowSpeed = 12f;
+
         [Header("Chém xoáy")]
         [Min(0)] public int skillManaCost = 15;
         [Min(0.1f)] public float skillCooldown = 4f;

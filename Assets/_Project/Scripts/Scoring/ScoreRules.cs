@@ -53,10 +53,11 @@ namespace DungeonAdventure.Scoring
                 throw new ArgumentNullException(nameof(profile));
             }
 
+            // Cung có sẵn cho mọi người nên không tính điểm, nhờ vậy điểm cũ và mới vẫn so được.
             int equipment = 0;
             foreach (EquipmentData item in profile.Equipment.All)
             {
-                if (item != null)
+                if (item != null && item.Slot != EquipmentSlotType.Ranged)
                 {
                     equipment++;
                 }

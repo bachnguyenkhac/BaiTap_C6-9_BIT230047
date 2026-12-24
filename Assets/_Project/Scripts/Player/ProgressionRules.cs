@@ -26,16 +26,24 @@ namespace DungeonAdventure.Player
             // Phòng thủ tăng 1 ở các cấp lẻ 3, 5, 7, 9.
             int defense = config.baseDefense + levelsGained / 2 + profile.DefenseUpgrades * config.upgradeDefense;
             int shield = 0;
+            int sword = 0;
+            int bow = 0;
 
             foreach (EquipmentData item in profile.Equipment.All)
             {
                 health += item.MaxHealthBonus;
-                attack += item.AttackBonus;
+                switch (item.Slot)
+                {
+                    case EquipmentSlotType.Weapon: sword += item.AttackBonus; break;
+                    case EquipmentSlotType.Ranged: bow += item.AttackBonus; break;
+                    default: attack += item.AttackBonus; break;
+                }
+
                 defense += item.DefenseBonus;
                 shield += item.ShieldBonus;
             }
 
-            return new StatBlock(health, config.baseMana, attack, defense, shield, config.moveSpeed);
+            return new StatBlock(health, config.baseMana, attack + sword, attack + bow, defense, shield, config.moveSpeed);
         }
     }
 }

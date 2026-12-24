@@ -1,4 +1,6 @@
 using System.IO;
+using DungeonAdventure.Items;
+using DungeonAdventure.Player;
 using DungeonAdventure.SaveSystem;
 using NUnit.Framework;
 using UnityEngine;
@@ -83,6 +85,8 @@ namespace DungeonAdventure.Tests
             Assert.AreEqual("Dungeon_01", session.Profile.SceneName);
             Assert.AreEqual(3, session.Profile.Level);
             Assert.AreEqual(120, session.Profile.Health);
+            Assert.AreSame(TestData.Bow, session.Profile.Equipment.Get(EquipmentSlotType.Ranged));
+            Assert.AreEqual(WeaponSlot.Melee, session.Profile.SelectedWeapon);
         }
 
         [Test]
@@ -99,6 +103,29 @@ namespace DungeonAdventure.Tests
             session.Restore(loaded);
 
             Assert.AreEqual(runId, session.RunId);
+        }
+
+        [Test]
+        public void NewGame_StartsWithBow_AndSaveKeepsSelection()
+        {
+            session.StartNew();
+            session.Profile.SceneName = "Dungeon_01";
+            Assert.AreSame(TestData.Bow, session.Profile.Equipment.Get(EquipmentSlotType.Ranged));
+            session.Profile.SelectedWeapon = WeaponSlot.Bow;
+            SaveData data = session.Capture();
+            session.StartNew();
+            session.Restore(data);
+            Assert.AreEqual(WeaponSlot.Bow, session.Profile.SelectedWeapon);
+        }
+
+        [Test]
+        public void Restore_UnknownSelectedWeapon_FallsBackToSword()
+        {
+            session.StartNew();
+            SaveData data = session.Capture();
+            data.selectedWeapon = 99;
+            session.Restore(data);
+            Assert.AreEqual(WeaponSlot.Melee, session.Profile.SelectedWeapon);
         }
     }
 }

@@ -13,18 +13,12 @@ namespace DungeonAdventure.EditorTools
     /// </summary>
     internal static class ContentBuilder
     {
-        private const string Report = "build-content";
+        private static string report;
 
         [MenuItem("Dungeon Adventure/Rebuild all content")]
-        private static void Run()
+        private static void RebuildAll()
         {
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
-            {
-                return;
-            }
-
-            EditorReport.Begin(Report);
-            try
+            Run("build-content", () =>
             {
                 Step("Layers", GameLayers.Configure);
                 Step("Font", FontBuilder.Build);
@@ -34,14 +28,41 @@ namespace DungeonAdventure.EditorTools
                 Step("UI", UiBuilder.BuildGameUi);
                 Step("Scenes", SceneBuilder.BuildAll);
                 Step("Player settings", ConfigurePlayer);
+            });
+        }
+
+        /// <summary>Dựng lại phần thường chỉnh nhất, không đụng tới các màn hầm ngục và prefab quái.</summary>
+        [MenuItem("Dungeon Adventure/Rebuild player, HUD and main menu")]
+        private static void RebuildPlayerAndUi()
+        {
+            Run("build-player", () =>
+            {
+                Step("Data", DataBuilder.BuildAll);
+                Step("UI", UiBuilder.BuildGameUi);
+                Step("Main menu", SceneBuilder.BuildMainMenuScene);
+            });
+        }
+
+        private static void Run(string reportName, Action steps)
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            {
+                return;
+            }
+
+            report = reportName;
+            EditorReport.Begin(report);
+            try
+            {
+                steps();
                 AssetDatabase.SaveAssets();
                 EditorSceneManager.OpenScene(SceneBuilder.ScenePath("Bootstrap"));
-                EditorReport.Line(Report, "OK");
+                EditorReport.Line(report, "OK");
                 Debug.Log("Đã dựng xong nội dung game.");
             }
             catch (Exception exception)
             {
-                EditorReport.Line(Report, "FAILED: " + exception);
+                EditorReport.Line(report, "FAILED: " + exception);
                 Debug.LogException(exception);
                 EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
             }
@@ -51,7 +72,7 @@ namespace DungeonAdventure.EditorTools
         {
             action();
             AssetDatabase.SaveAssets();
-            EditorReport.Line(Report, name);
+            EditorReport.Line(report, name);
         }
 
         private static void ConfigurePlayer()

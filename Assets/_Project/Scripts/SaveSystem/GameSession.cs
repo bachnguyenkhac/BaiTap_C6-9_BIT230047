@@ -16,6 +16,8 @@ namespace DungeonAdventure.SaveSystem
     {
         [SerializeField] private PlayerConfig config;
         [SerializeField] private ItemDatabase itemDatabase;
+        [Tooltip("Mặc sẵn từ đầu game. Bản lưu cũ còn trống ô nào thì cũng được bù món ở ô đó.")]
+        [SerializeField] private EquipmentData[] startingEquipment = new EquipmentData[0];
 
         [NonSerialized] private PlayerProfile profile;
         [NonSerialized] private string runId;
@@ -49,6 +51,7 @@ namespace DungeonAdventure.SaveSystem
             completedObjects.Clear();
             runId = Guid.NewGuid().ToString("N");
             profile = new PlayerProfile();
+            EquipStartingItems();
             StatBlock stats = Stats;
             profile.Health = stats.MaxHealth;
             profile.Mana = stats.MaxMana;
@@ -90,7 +93,8 @@ namespace DungeonAdventure.SaveSystem
                 gold = profile.Wallet.Gold,
                 healthUpgrades = profile.HealthUpgrades,
                 attackUpgrades = profile.AttackUpgrades,
-                defenseUpgrades = profile.DefenseUpgrades
+                defenseUpgrades = profile.DefenseUpgrades,
+                selectedWeapon = (int)profile.SelectedWeapon
             };
 
             foreach (InventorySystem.InventorySlot slot in profile.Inventory.Slots)
@@ -147,9 +151,25 @@ namespace DungeonAdventure.SaveSystem
                 }
             }
 
+            EquipStartingItems();
+            profile.SelectedWeapon = Enum.IsDefined(typeof(WeaponSlot), data.selectedWeapon)
+                ? (WeaponSlot)data.selectedWeapon
+                : WeaponSlot.Melee;
+
             StatBlock stats = Stats;
             profile.Health = Mathf.Clamp(data.health, 1, stats.MaxHealth);
             profile.Mana = Mathf.Clamp(data.mana, 0, stats.MaxMana);
+        }
+
+        private void EquipStartingItems()
+        {
+            foreach (EquipmentData item in startingEquipment)
+            {
+                if (profile.Equipment.Get(item.Slot) == null)
+                {
+                    profile.Equipment.Equip(item);
+                }
+            }
         }
     }
 }

@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b43f72e69222b5439503e7c784ac334, type: 3}
+  m_Name: WoodBow
+  m_EditorClassIdentifier: DungeonAdventure.Runtime::DungeonAdventure.Items.EquipmentData
+  id: wood_bow
+  displayName: "Cung g\u1ED7"
+  description: "+6 t\u1EA5n c\xF4ng khi b\u1EAFn. \u0110\xE1nh t\u1EEB xa."
+  icon: {fileID: 21300000, guid: 0525ee92e02759d4a8c286e7761b0863, type: 3}
+  type: 2
+  maxStack: 1
+  slot: 3
+  attackBonus: 6
+  defenseBonus: 0
+  maxHealthBonus: 0
+  shieldBonus: 0

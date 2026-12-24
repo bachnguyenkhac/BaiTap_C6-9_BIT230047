@@ -50,7 +50,7 @@ namespace DungeonAdventure.EditorTools
             BuildTiles();
             AssetDatabase.SaveAssets();
             BuildScene(SceneNames.Bootstrap, BuildBootstrap);
-            BuildScene(SceneNames.MainMenu, BuildMainMenu);
+            BuildMainMenuScene();
             foreach (KeyValuePair<string, string> map in ReadMaps())
             {
                 BuildScene(map.Key, () => BuildDungeon(map.Key, map.Value));
@@ -59,6 +59,8 @@ namespace DungeonAdventure.EditorTools
             EditorBuildSettings.scenes = new[] { SceneNames.Bootstrap }.Concat(SceneNames.ContentScenes)
                 .Select(name => new EditorBuildSettingsScene(ScenePath(name), true)).ToArray();
         }
+
+        public static void BuildMainMenuScene() => BuildScene(SceneNames.MainMenu, BuildMainMenu);
 
         public static string ScenePath(string name) => $"{Root}Scenes/{name}.unity";
 
