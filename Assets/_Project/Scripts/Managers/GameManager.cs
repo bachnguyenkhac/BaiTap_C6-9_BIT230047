@@ -202,7 +202,12 @@ namespace DungeonAdventure.Managers
 
         private void OnBossDied()
         {
-            CancelEnding();
+            // Mũi tên còn bay có thể hạ Boss sau khi nhân vật đã gục: ai gục trước tính trước.
+            if (endingRoutine != null)
+            {
+                return;
+            }
+
             endingRoutine = StartCoroutine(EndingRoutine(GameState.Victory, VictoryDelay, victoryClip));
         }
 

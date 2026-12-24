@@ -1,5 +1,8 @@
 using System.Linq;
+using DungeonAdventure.Combat;
 using DungeonAdventure.Core;
+using DungeonAdventure.Managers;
+using DungeonAdventure.UI;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -100,6 +103,39 @@ namespace DungeonAdventure.Tests
 
             Assert.AreEqual(SceneNames.Bootstrap, names.FirstOrDefault());
             CollectionAssert.IsSubsetOf(SceneNames.ContentScenes, names);
+        }
+
+        [Test]
+        public void PlayerArrow_HitsEnemiesAndWalls_NotPlayer()
+        {
+            var arrow = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Projectiles/PlayerArrow.prefab");
+            Assert.IsNotNull(arrow, "Thiếu prefab mũi tên của người chơi.");
+            int enemy = LayerMask.NameToLayer("Enemy");
+            Assert.AreEqual(LayerMask.NameToLayer("PlayerProjectile"), arrow.layer);
+            Assert.IsFalse(Physics2D.GetIgnoreLayerCollision(arrow.layer, enemy));
+            Assert.IsFalse(Physics2D.GetIgnoreLayerCollision(arrow.layer, LayerMask.NameToLayer("Obstacle")));
+            Assert.IsTrue(Physics2D.GetIgnoreLayerCollision(arrow.layer, LayerMask.NameToLayer("Player")));
+            var projectile = new SerializedObject(arrow.GetComponent<Projectile>());
+            Assert.AreEqual(1 << enemy, projectile.FindProperty("targetLayers").intValue);
+        }
+
+        /// <summary>Dựng lại prefab mà không dựng lại scene thì liên kết trong scene phải còn nguyên.</summary>
+        [TestCase(SceneNames.Dungeon01)]
+        [TestCase(SceneNames.Dungeon02)]
+        [TestCase(SceneNames.DungeonBoss)]
+        public void DungeonScenes_StillLinkToPlayerPrefab(string sceneName)
+        {
+            Scene scene = EditorSceneManager.OpenScene($"Assets/_Project/Scenes/{sceneName}.unity", OpenSceneMode.Additive);
+            try
+            {
+                LevelController level = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<LevelController>()).Single();
+                Assert.IsNotNull(new SerializedObject(level).FindProperty("playerPrefab").objectReferenceValue);
+                Assert.IsTrue(scene.GetRootGameObjects().Any(root => root.GetComponent<UIManager>() != null));
+            }
+            finally
+            {
+                EditorSceneManager.CloseScene(scene, true);
+            }
         }
     }
 }

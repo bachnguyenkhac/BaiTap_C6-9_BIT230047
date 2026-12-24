@@ -1,23 +1,26 @@
 using System.Collections;
 using DungeonAdventure.Combat;
 using DungeonAdventure.Core;
+using DungeonAdventure.SaveSystem;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
 namespace DungeonAdventure.Player
 {
-    /// <summary>Đánh thường: có thời gian hồi, vùng đánh ở trước mặt theo hướng nhìn.</summary>
+    /// <summary>Đánh thường bằng vũ khí đang chọn: chém vùng trước mặt hoặc bắn cung theo hướng nhìn.</summary>
     public sealed class PlayerCombat : MonoBehaviour
     {
         private static readonly Vector2 ChestOffset = new Vector2(0f, 0.45f);
         private const float SwingDuration = 0.3f;
 
+        [SerializeField] private GameSession session;
         [SerializeField] private InputReader input;
         [SerializeField] private PlayerConfig config;
         [SerializeField] private PlayerMovement movement;
         [SerializeField] private PlayerAnimator playerAnimator;
         [SerializeField] private PlayerStats stats;
         [SerializeField] private MeleeHitbox hitbox;
+        [SerializeField] private PlayerBow bow;
         [SerializeField] private EffectPool slashEffect;
         [SerializeField] private AudioClipEventChannel sfxRequested;
         [SerializeField] private AudioClip swingClip;
@@ -32,13 +35,21 @@ namespace DungeonAdventure.Player
         private void OnEnable()
         {
             input.AttackPressed += QueueAttack;
+            input.MeleeSelected += SelectMelee;
+            input.BowSelected += SelectBow;
         }
 
         private void OnDisable()
         {
             input.AttackPressed -= QueueAttack;
+            input.MeleeSelected -= SelectMelee;
+            input.BowSelected -= SelectBow;
             attackQueued = false;
         }
+
+        private void SelectMelee() => session.Profile.SelectedWeapon = WeaponSlot.Melee;
+
+        private void SelectBow() => session.Profile.SelectedWeapon = WeaponSlot.Bow;
 
         private void QueueAttack()
         {
@@ -59,12 +70,23 @@ namespace DungeonAdventure.Player
             bool clickedUi = queuedFromPointer && EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
             if (!clickedUi && !IsBusy && Time.time >= readyAt)
             {
-                readyAt = Time.time + config.attackCooldown;
-                StartCoroutine(AttackRoutine());
+                // Chốt vũ khí ngay lúc ra đòn. Hồi chiêu dùng chung nên đổi vũ khí liên tục không đánh nhanh hơn.
+                bool shoots = session.Profile.SelectedWeapon == WeaponSlot.Bow;
+                readyAt = Time.time + (shoots ? config.bowCooldown : config.attackCooldown);
+                StartCoroutine(shoots ? ShootRoutine() : SwingRoutine());
             }
         }
 
-        private IEnumerator AttackRoutine()
+        private IEnumerator ShootRoutine()
+        {
+            IsBusy = true;
+            movement.CanMove = false;
+            yield return bow.Shoot(movement.Facing);
+            movement.CanMove = true;
+            IsBusy = false;
+        }
+
+        private IEnumerator SwingRoutine()
         {
             IsBusy = true;
             movement.CanMove = false;

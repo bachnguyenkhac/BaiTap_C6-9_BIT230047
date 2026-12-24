@@ -50,7 +50,7 @@ MonoBehaviour:
   m_Light2DProvider:
     rid: -2
   m_SelectionSources:
-    rid: 8202860691402784855
+    rid: 8202860875106746447
   m_FalloffIntensity: 0.5
   m_Color: {r: 1, g: 0.9, b: 0.75, a: 1}
   m_Intensity: 0.55
@@ -96,7 +96,7 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 8202860691402784855
+    - rid: 8202860875106746447
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_SelectedHashCode: 3
@@ -122,6 +122,7 @@ GameObject:
   - component: {fileID: 5500109106640087857}
   - component: {fileID: 1617126933137031619}
   - component: {fileID: 6369123376652498473}
+  - component: {fileID: 6381315193046936417}
   - component: {fileID: 6048332071171144158}
   - component: {fileID: 7834876876879680450}
   - component: {fileID: 2123975145131157148}
@@ -151,6 +152,7 @@ Transform:
   - {fileID: 4916679380034673945}
   - {fileID: 3486470886778405523}
   - {fileID: 4728132562288888574}
+  - {fileID: 1048129878032978049}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!50 &7934573668577231677
@@ -322,6 +324,27 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: DungeonAdventure.Runtime::DungeonAdventure.Player.PlayerMana
   session: {fileID: 11400000, guid: 7c171513198310448859eef31a463d5d, type: 2}
+--- !u!114 &6381315193046936417
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 720375087695184072}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f1453a1f701c1b4d8c8e54ab8bac9f9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DungeonAdventure.Runtime::DungeonAdventure.Player.PlayerBow
+  config: {fileID: 11400000, guid: 9e01cf8d21f83994a8d8b4cd150519e5, type: 2}
+  stats: {fileID: 1617126933137031619}
+  arrowPool: {fileID: 11400000, guid: e75bd8087c2a87a4783dda6e6b081dff, type: 2}
+  bowRenderer: {fileID: 3121591038867332580}
+  obstacleLayers:
+    serializedVersion: 2
+    m_Bits: 256
+  sfxRequested: {fileID: 11400000, guid: 0650f397b2ce2074395544e431a50b33, type: 2}
+  shootClip: {fileID: 8300000, guid: c9e061bc811f1534f97161f944ee6814, type: 3}
 --- !u!114 &6048332071171144158
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -334,12 +357,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: af0b340560676904da4fc9ae8b6224e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DungeonAdventure.Runtime::DungeonAdventure.Player.PlayerCombat
+  session: {fileID: 11400000, guid: 7c171513198310448859eef31a463d5d, type: 2}
   input: {fileID: 11400000, guid: a308c378d0397e74e897686df7a19266, type: 2}
   config: {fileID: 11400000, guid: 9e01cf8d21f83994a8d8b4cd150519e5, type: 2}
   movement: {fileID: 5887895064274181062}
   playerAnimator: {fileID: 5500109106640087857}
   stats: {fileID: 1617126933137031619}
   hitbox: {fileID: 9098612412425017821}
+  bow: {fileID: 6381315193046936417}
   slashEffect: {fileID: 11400000, guid: 6389cd065dbe7514d8eaf4214b52b0b9, type: 2}
   sfxRequested: {fileID: 11400000, guid: 0650f397b2ce2074395544e431a50b33, type: 2}
   swingClip: {fileID: 8300000, guid: 5847b7a8ecdf60847837c7fc59702ffa, type: 3}
@@ -449,6 +474,7 @@ MonoBehaviour:
   combat: {fileID: 6048332071171144158}
   disabledOnDeath:
   - {fileID: 6048332071171144158}
+  - {fileID: 6381315193046936417}
   - {fileID: 7834876876879680450}
   - {fileID: 1286343066173446158}
   - {fileID: 6639609027843130853}
@@ -659,3 +685,95 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!1 &8628836033356163268
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1048129878032978049}
+  - component: {fileID: 3121591038867332580}
+  m_Layer: 6
+  m_Name: Bow
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1048129878032978049
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8628836033356163268}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2851031471628170127}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!212 &3121591038867332580
+SpriteRenderer:
+  serializedVersion: 3
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8628836033356163268}
+  m_Enabled: 0
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 1
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 21300000, guid: a660d0922450ece4b8f07facff7bf6e8, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 1, y: 1}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 1
+  m_BlendShapeWeights: []

@@ -1,0 +1,372 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using DungeonAdventure.Combat;
+using DungeonAdventure.Core;
+using DungeonAdventure.Enemy;
+using DungeonAdventure.Managers;
+using DungeonAdventure.Player;
+using DungeonAdventure.SaveSystem;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.UI;
+
+namespace DungeonAdventure.EditorTools
+{
+    /// <summary>
+    /// Kiểm thử vũ khí và thuốc bằng một bàn phím ảo, đồng thời chụp ảnh từng tình huống để người xem lại bằng mắt.
+    /// Công cụ có dịch chuyển nhân vật, tắt AI của quái và làm chậm thời gian để chụp đúng khoảnh khắc.
+    /// </summary>
+    internal static class WeaponProbe
+    {
+        private const string Report = "weapons";
+        private const double Timeout = 150d;
+        private const float SlowMotion = 0.1f;
+
+        private static IEnumerator<double> steps;
+        private static Keyboard keyboard;
+        private static double resumeAt;
+        private static double startedAt;
+        private static int failures;
+        private static int shots;
+        private static int swings;
+        private static InputSettings.EditorInputBehaviorInPlayMode oldEditorBehavior;
+
+        private static GameSession Session => DataBuilder.Session;
+        private static GameState State => One<GameManager>() is GameManager manager ? manager.State : GameState.Booting;
+        private static PlayerCharacter Player => One<PlayerCharacter>();
+        private static PlayerBow Bow => Player.GetComponent<PlayerBow>();
+
+        [MenuItem("Dungeon Adventure/Test/Weapons and potions")]
+        private static void Run()
+        {
+            if (!SaveFileGuard.TryStash())
+            {
+                return;
+            }
+
+            EditorReport.Begin(Report);
+
+            failures = shots = swings = 0;
+            oldEditorBehavior = InputSystem.settings.editorInputBehaviorInPlayMode;
+            PlayModeWindow.SetCustomRenderingResolution(1920, 1080, "Full HD");
+            EditorSceneManager.OpenScene(SceneBuilder.ScenePath(SceneNames.Bootstrap));
+            steps = Scenario();
+            startedAt = EditorApplication.timeSinceStartup;
+            resumeAt = startedAt + 1d;
+            EditorApplication.update += Tick;
+            EditorApplication.EnterPlaymode();
+        }
+
+        private static void Tick()
+        {
+            if (!EditorApplication.isPlaying || EditorApplication.timeSinceStartup < resumeAt)
+            {
+                return;
+            }
+
+            try
+            {
+                if (EditorApplication.timeSinceStartup - startedAt > Timeout)
+                {
+                    throw new TimeoutException("quá thời gian");
+                }
+
+                if (steps.MoveNext())
+                {
+                    resumeAt = EditorApplication.timeSinceStartup + steps.Current;
+                    return;
+                }
+
+                Finish(failures == 0 ? "DONE tất cả đạt" : $"DONE {failures} mục lỗi");
+            }
+            catch (Exception exception)
+            {
+                Finish("FAILED: " + exception);
+            }
+        }
+
+        private static void Finish(string result)
+        {
+            EditorReport.Line(Report, result);
+            EditorApplication.update -= Tick;
+            ProjectAssets.Event<AudioClipEventChannel>("SfxRequested").Raised -= CountSound;
+            if (keyboard != null)
+            {
+                InputSystem.RemoveDevice(keyboard);
+                keyboard = null;
+            }
+
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.ResetAndDisableNonBackgroundDevices;
+            InputSystem.settings.editorInputBehaviorInPlayMode = oldEditorBehavior;
+            EditorApplication.ExitPlaymode();
+            SaveFileGuard.Restore();
+        }
+
+        private static void CountSound(AudioClip clip)
+        {
+            shots += clip.name == "Shoot" ? 1 : 0;
+            swings += clip.name == "Swing" ? 1 : 0;
+        }
+
+        private static IEnumerator<double> Scenario()
+        {
+            Application.runInBackground = true;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            keyboard = InputSystem.AddDevice<Keyboard>("ProbeKeyboard");
+            ProjectAssets.Event<AudioClipEventChannel>("SfxRequested").Raised += CountSound;
+
+            while (State != GameState.MainMenu)
+            {
+                yield return 0.2d;
+            }
+
+            yield return 0.5d;
+            Click("NewGameButton");
+            while (State != GameState.Playing || Player == null)
+            {
+                yield return 0.2d;
+            }
+
+            // Đợi thông báo tên tầng biến mất để không che ảnh.
+            yield return 2.5d;
+            foreach (Func<IEnumerable<double>> part in new Func<IEnumerable<double>>[] { FourDirections, Damage, Walls, SwitchingMidShot, DeathMidShot })
+            {
+                foreach (double wait in part())
+                {
+                    yield return wait;
+                }
+            }
+        }
+
+        // ---------- Các tình huống ----------
+
+        private static IEnumerable<double> FourDirections()
+        {
+            EnemyController[] enemies = UnityEngine.Object.FindObjectsByType<EnemyController>();
+            foreach (EnemyController enemy in enemies)
+            {
+                enemy.enabled = false;
+                enemy.Movement.Stop();
+            }
+
+            foreach (double wait in Tap(Key.Digit2)) yield return wait;
+            Check(Session.Profile.SelectedWeapon == WeaponSlot.Bow, "phím 2 chọn cung");
+
+            Vector2 home = Player.transform.position;
+            var directions = new (Key key, Vector2 facing, string name)[]
+            {
+                (Key.D, Vector2.right, "right"), (Key.A, Vector2.left, "left"), (Key.W, Vector2.up, "up"), (Key.S, Vector2.down, "down")
+            };
+            foreach ((Key key, Vector2 facing, string name) in directions)
+            {
+                Place(Player.GetComponent<Rigidbody2D>(), home);
+                foreach (double wait in Tap(key)) yield return wait;
+                yield return 0.8d;
+
+                Time.timeScale = SlowMotion;
+                foreach (double wait in Tap(Key.J)) yield return wait;
+                foreach (double wait in Until(() => Bow.IsDrawn)) yield return wait;
+                bool drawnBeforeArrow = Bow.IsDrawn && Arrows().Length == 0;
+                foreach (double wait in Until(() => Arrows().Length > 0)) yield return wait;
+                yield return 0.3d;
+
+                Projectile[] arrows = Arrows();
+                bool aligned = arrows.Length == 1 && Vector2.Dot(arrows[0].GetComponent<Rigidbody2D>().linearVelocity.normalized, facing) > 0.99f;
+                Check(drawnBeforeArrow && Bow.IsDrawn && aligned, $"bắn {name}: giương cung rồi 1 mũi tên bay đúng hướng (số tên {arrows.Length})");
+                Shot("weapon-1-" + name);
+                yield return 0.3d;
+                Time.timeScale = 1f;
+                yield return 1d;
+                Check(!Bow.IsDrawn && Arrows().Length == 0, $"bắn {name}: cất cung, tên tự biến mất");
+            }
+
+            Place(Player.GetComponent<Rigidbody2D>(), home);
+        }
+
+        private static IEnumerable<double> Damage()
+        {
+            EnemyController slime = Slime();
+            var health = slime.GetComponent<Health>();
+            Vector2 home = Player.transform.position;
+            foreach (double wait in Tap(Key.D)) yield return wait;
+
+            int before = health.Current;
+            Place(slime.GetComponent<Rigidbody2D>(), (Vector2)Player.transform.position + Vector2.right * 5f);
+            yield return 0.3d;
+            foreach (double wait in Tap(Key.J)) yield return wait;
+            foreach (double wait in Until(() => health.Current < before)) yield return wait;
+            Shot("weapon-2-hit");
+            yield return 0.8d;
+            Check(before - health.Current == 18, $"tên trúng Slime cách 5 ô: {before} còn {health.Current}");
+
+            health.Heal(100);
+            before = health.Current;
+            Place(slime.GetComponent<Rigidbody2D>(), (Vector2)Player.transform.position + Vector2.right * 0.5f);
+            yield return 0.3d;
+            foreach (double wait in Tap(Key.J)) yield return wait;
+            yield return 0.8d;
+            Check(before - health.Current == 18, $"tên trúng Slime áp sát: {before} còn {health.Current}");
+            health.Heal(100);
+            Place(slime.GetComponent<Rigidbody2D>(), home + Vector2.right * 40f);
+        }
+
+        private static IEnumerable<double> Walls()
+        {
+            NavigationGrid grid = One<NavigationGrid>();
+            Vector2 home = Player.transform.position;
+            Vector2Int cell = grid.WorldToCell(home + Vector2.up * 0.28f);
+            while (grid.IsWalkable(cell + Vector2Int.up))
+            {
+                cell += Vector2Int.up;
+            }
+
+            // Đẩy nhân vật áp sát hẳn vào tường phía trên.
+            Place(Player.GetComponent<Rigidbody2D>(), grid.CellCenter(cell) - Vector2.up * 0.28f);
+            Hold(Key.W);
+            yield return 0.4d;
+            Hold();
+            yield return 0.2d;
+
+            EnemyController slime = Slime();
+            var health = slime.GetComponent<Health>();
+            int before = health.Current;
+            Place(slime.GetComponent<Rigidbody2D>(), grid.CellCenter(cell + Vector2Int.up * 2) - Vector2.up * 0.28f);
+            yield return 0.3d;
+            int fired = shots;
+            foreach (double wait in Tap(Key.J)) yield return wait;
+            yield return 0.15d;
+            Shot("weapon-3-wall");
+            yield return 0.8d;
+            Check(shots == fired + 1 && health.Current == before, $"tên không xuyên tường: Slime sau tường {before} còn {health.Current}");
+            Place(slime.GetComponent<Rigidbody2D>(), home + Vector2.right * 40f);
+
+            foreach (double wait in Tap(Key.D)) yield return wait;
+            yield return 0.2d;
+            float startX = Player.transform.position.x;
+            foreach (double wait in Tap(Key.J)) yield return wait;
+            foreach (double wait in Until(() => Arrows().Length > 0)) yield return wait;
+            yield return 0.2d;
+            float travelled = Arrows().Length > 0 ? Arrows()[0].transform.position.x - startX : 0f;
+            Check(travelled > 2f, $"đứng sát tường trên vẫn bắn dọc tường được: tên đi {travelled:0.0} ô");
+            Place(Player.GetComponent<Rigidbody2D>(), home);
+            yield return 1d;
+        }
+
+        private static IEnumerable<double> SwitchingMidShot()
+        {
+            int firedBefore = shots;
+            int swungBefore = swings;
+            Time.timeScale = SlowMotion;
+            foreach (double wait in Tap(Key.J)) yield return wait;
+            foreach (double wait in Until(() => Bow.IsDrawn)) yield return wait;
+            foreach (double wait in Tap(Key.Digit1)) yield return wait;
+            Time.timeScale = 1f;
+            yield return 1d;
+            var movement = Player.GetComponent<PlayerMovement>();
+            Check(shots == firedBefore + 1 && swings == swungBefore && movement.CanMove && !Player.GetComponent<PlayerCombat>().IsBusy,
+                "đổi sang kiếm lúc giương cung: tên vẫn bắn, nhân vật không kẹt");
+            Check(Session.Profile.SelectedWeapon == WeaponSlot.Melee, "phím 1 chọn kiếm");
+
+            Time.timeScale = SlowMotion;
+            foreach (double wait in Tap(Key.J)) yield return wait;
+            yield return 0.9d;
+            Shot("weapon-4-sword");
+            yield return 0.3d;
+            Time.timeScale = 1f;
+            yield return 1d;
+            Check(shots == firedBefore + 1 && swings == swungBefore + 1, "đòn tiếp theo là chém kiếm");
+
+            foreach (double wait in Tap(Key.Digit2)) yield return wait;
+            firedBefore = shots;
+            double end = EditorApplication.timeSinceStartup + 1d;
+            for (int press = 0; press < 10; press++)
+            {
+                foreach (double wait in Tap(Key.J, 0.04d)) yield return wait;
+                yield return Math.Max(0d, end - EditorApplication.timeSinceStartup) / (10 - press);
+            }
+
+            yield return 0.5d;
+            Check(shots - firedBefore >= 1 && shots - firedBefore <= 2, $"bấm J 10 lần trong 1 giây chỉ bắn {shots - firedBefore} mũi tên");
+            yield return 0.8d;
+        }
+
+        private static IEnumerable<double> DeathMidShot()
+        {
+            Time.timeScale = SlowMotion;
+            foreach (double wait in Tap(Key.J)) yield return wait;
+            foreach (double wait in Until(() => Bow.IsDrawn)) yield return wait;
+            bool wasDrawn = Bow.IsDrawn;
+            Player.GetComponent<Health>().TakeDamage(new DamageInfo(100000, Player.transform.position));
+            yield return 0.2d;
+            Check(wasDrawn && !Bow.IsDrawn, "chết lúc giương cung thì cất cung");
+
+            // Giả lập mũi tên đang bay hạ Boss ngay sau khi nhân vật gục.
+            ProjectAssets.Event<GameEventChannel>("BossDied").Raise();
+            Time.timeScale = 1f;
+            yield return 0.6d;
+            Shot("weapon-5-death");
+            yield return 2.5d;
+            Check(State == GameState.GameOver, $"gục trước rồi Boss mới chết thì vẫn là thua (trạng thái {State})");
+        }
+
+        // ---------- Công cụ ----------
+
+        private static void Check(bool passed, string what)
+        {
+            EditorReport.Line(Report, (passed ? "PASS " : "FAILED ") + what);
+            failures += passed ? 0 : 1;
+        }
+
+        private static void Hold(params Key[] keys) => InputSystem.QueueStateEvent(keyboard, new KeyboardState(keys));
+
+        private static IEnumerable<double> Tap(Key key, double seconds = 0.08d)
+        {
+            Hold(key);
+            yield return seconds;
+            Hold();
+            yield return 0.05d;
+        }
+
+        /// <summary>Chờ tới khi đúng điều kiện, tối đa 3 giây; phần kiểm tra phía sau sẽ báo nếu không đạt.</summary>
+        private static IEnumerable<double> Until(Func<bool> condition)
+        {
+            double limit = EditorApplication.timeSinceStartup + 3d;
+            while (!condition() && EditorApplication.timeSinceStartup < limit)
+            {
+                yield return 0.01d;
+            }
+        }
+
+        private static void Shot(string name) => ScreenCapture.CaptureScreenshot(Path.Combine(EditorReport.FolderPath, name + ".png"));
+
+        private static T One<T>() where T : Component => UnityEngine.Object.FindObjectsByType<T>().FirstOrDefault();
+
+        private static Projectile[] Arrows() =>
+            UnityEngine.Object.FindObjectsByType<Projectile>().Where(item => item.gameObject.layer == GameLayers.PlayerProjectile).ToArray();
+
+        private static EnemyController Slime()
+        {
+            EnemyController slime = UnityEngine.Object.FindObjectsByType<EnemyController>().First(enemy => enemy.name.StartsWith("Slime"));
+            slime.GetComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Kinematic;
+            return slime;
+        }
+
+        private static void Place(Rigidbody2D body, Vector2 position)
+        {
+            body.transform.position = position;
+            body.position = position;
+            body.linearVelocity = Vector2.zero;
+        }
+
+        private static void Click(string name)
+        {
+            UnityEngine.Object.FindObjectsByType<Button>().First(button => button.name == name).onClick.Invoke();
+        }
+    }
+}

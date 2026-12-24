@@ -37,7 +37,9 @@ namespace DungeonAdventure.EditorTools
         {
             Run("build-player", () =>
             {
+                Step("Layers", GameLayers.Configure);
                 Step("Data", DataBuilder.BuildAll);
+                Step("Player", PrefabBuilder.BuildPlayerParts);
                 Step("UI", UiBuilder.BuildGameUi);
                 Step("Main menu", SceneBuilder.BuildMainMenuScene);
             });

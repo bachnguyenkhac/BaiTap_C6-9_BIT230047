@@ -12,6 +12,7 @@ namespace DungeonAdventure.EditorTools
         public const int Interactable = 9;
         public const int Pickup = 10;
         public const int Projectile = 11;
+        public const int PlayerProjectile = 12;
 
         public static LayerMask Mask(int layer) => 1 << layer;
 
@@ -19,7 +20,7 @@ namespace DungeonAdventure.EditorTools
         {
             var tagManager = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset")[0]);
             SerializedProperty layers = tagManager.FindProperty("layers");
-            string[] names = { "Player", "Enemy", "Obstacle", "Interactable", "Pickup", "Projectile" };
+            string[] names = { "Player", "Enemy", "Obstacle", "Interactable", "Pickup", "Projectile", "PlayerProjectile" };
             for (int i = 0; i < names.Length; i++)
             {
                 layers.GetArrayElementAtIndex(Player + i).stringValue = names[i];
@@ -29,11 +30,12 @@ namespace DungeonAdventure.EditorTools
 
             // Nhân vật và quái không đẩy nhau, tránh bị quái vây kẹt cứng.
             Physics2D.SetLayerCollisionMask(Player, 1 << Obstacle | 1 << Pickup | 1 << Projectile);
-            Physics2D.SetLayerCollisionMask(Enemy, 1 << Obstacle | 1 << Enemy);
-            Physics2D.SetLayerCollisionMask(Obstacle, 1 << Player | 1 << Enemy | 1 << Projectile);
+            Physics2D.SetLayerCollisionMask(Enemy, 1 << Obstacle | 1 << Enemy | 1 << PlayerProjectile);
+            Physics2D.SetLayerCollisionMask(Obstacle, 1 << Player | 1 << Enemy | 1 << Projectile | 1 << PlayerProjectile);
             Physics2D.SetLayerCollisionMask(Interactable, 0);
             Physics2D.SetLayerCollisionMask(Pickup, 1 << Player);
             Physics2D.SetLayerCollisionMask(Projectile, 1 << Player | 1 << Obstacle);
+            Physics2D.SetLayerCollisionMask(PlayerProjectile, 1 << Enemy | 1 << Obstacle);
             Physics2D.gravity = Vector2.zero;
             EditorUtility.SetDirty(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/Physics2DSettings.asset")[0]);
 

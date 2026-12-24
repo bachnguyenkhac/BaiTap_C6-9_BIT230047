@@ -30,16 +30,25 @@ namespace DungeonAdventure.EditorTools
             BuildEffect("LevelUp", "VFX/LevelUp", 8f);
             BuildEffect("Puff", "VFX/Puff", 12f);
             BuildPopup();
-            BuildProjectile("Arrow", new[] { Sprite("VFX/Arrow") }, 0.14f);
-            BuildProjectile("Fireball", Sprites("VFX/Fireball"), 0.2f);
+            BuildProjectile("Arrow", new[] { Sprite("VFX/Arrow") }, 0.14f, GameLayers.Projectile, PlayerMask, Color.white, 4f);
+            BuildProjectile("Fireball", Sprites("VFX/Fireball"), 0.2f, GameLayers.Projectile, PlayerMask, Color.white, 4f);
             BuildPickup();
             BuildProps();
-            BuildPlayer();
+            BuildPlayerParts();
             BuildEnemy("Slime", 0.32f, 1f, 3.5f, 0.6f);
             BuildEnemy("Goblin", 0.28f, 1f, 5f, 0.55f);
             BuildEnemy("Skeleton", 0.3f, 1.1f, 4f, 0.65f);
             BuildEnemy("Mage", 0.3f, 1.2f, 0f, 0f);
             BuildBoss();
+        }
+
+        /// <summary>Nhân vật và mũi tên của nhân vật, dựng lại được riêng mà không đụng tới quái và vật thể trong màn.</summary>
+        public static void BuildPlayerParts()
+        {
+            // Nhuộm xanh nhạt để phân biệt với tên của bẫy. Bán kính nhỏ để đi sát tường vẫn bắn dọc tường được.
+            BuildProjectile("PlayerArrow", new[] { Sprite("VFX/Arrow") }, 0.1f, GameLayers.PlayerProjectile, EnemyMask,
+                new Color(0.75f, 0.95f, 1f), 0.75f);
+            BuildPlayer();
         }
 
         // ---------- Hiệu ứng ----------
@@ -69,11 +78,12 @@ namespace DungeonAdventure.EditorTools
             Inspector.Set(DataBuilder.Popups, "prefab", prefab.GetComponent<DamagePopup>());
         }
 
-        private static void BuildProjectile(string name, Sprite[] frames, float radius)
+        private static void BuildProjectile(string name, Sprite[] frames, float radius, int layer, LayerMask targets, Color tint, float lifetime)
         {
             SpriteRenderer renderer = Renderer(name, null, frames[0], 40);
+            renderer.color = tint;
             GameObject go = renderer.gameObject;
-            go.layer = GameLayers.Projectile;
+            go.layer = layer;
             Rigidbody2D body = AddBody(go);
             body.bodyType = RigidbodyType2D.Kinematic;
             body.useFullKinematicContacts = true;
@@ -89,7 +99,7 @@ namespace DungeonAdventure.EditorTools
 
             var projectile = go.AddComponent<Projectile>();
             Inspector.Set(projectile, "pool", DataBuilder.Projectile(name), "impactEffect", DataBuilder.Effect("Hit"),
-                "targetLayers", PlayerMask, "obstacleLayers", ObstacleMask);
+                "targetLayers", targets, "obstacleLayers", ObstacleMask, "lifetime", lifetime);
             GameObject prefab = SavePrefab(go, $"Projectiles/{name}");
             Inspector.Set(DataBuilder.Projectile(name), "prefab", prefab.GetComponent<Projectile>());
         }
@@ -213,8 +223,14 @@ namespace DungeonAdventure.EditorTools
             var mana = go.AddComponent<PlayerMana>();
             Inspector.Set(mana, "session", DataBuilder.Session);
 
+            SpriteRenderer bowRenderer = Renderer("Bow", go.transform, Sprite("VFX/Bow"), 1);
+            bowRenderer.enabled = false;
+            var bow = go.AddComponent<PlayerBow>();
+            Inspector.Set(bow, "config", config, "stats", stats, "arrowPool", DataBuilder.Projectile("PlayerArrow"), "bowRenderer", bowRenderer,
+                "obstacleLayers", ObstacleMask, "sfxRequested", SfxChannel, "shootClip", Sfx("Shoot"));
+
             var combat = go.AddComponent<PlayerCombat>();
-            Inspector.Set(combat, "input", DataBuilder.Input, "config", config, "movement", movement, "playerAnimator", playerAnimator,
+            Inspector.Set(combat, "session", DataBuilder.Session, "bow", bow, "input", DataBuilder.Input, "config", config, "movement", movement, "playerAnimator", playerAnimator,
                 "stats", stats, "hitbox", hitbox, "slashEffect", DataBuilder.Effect("Slash"), "sfxRequested", SfxChannel, "swingClip", Sfx("Swing"));
 
             var skill = go.AddComponent<PlayerSkill>();
@@ -239,7 +255,7 @@ namespace DungeonAdventure.EditorTools
             var character = go.AddComponent<PlayerCharacter>();
             Inspector.Set(character, "session", DataBuilder.Session, "playerAnchor", DataBuilder.PlayerAnchor,
                 "playerDied", Event<GameEventChannel>("PlayerDied"), "movement", movement, "playerAnimator", playerAnimator,
-                "combat", combat, "disabledOnDeath", new Behaviour[] { combat, skill, interactor, itemUser });
+                "combat", combat, "disabledOnDeath", new Behaviour[] { combat, bow, skill, interactor, itemUser });
             SavePrefab(go, "Characters/Player");
         }
 
