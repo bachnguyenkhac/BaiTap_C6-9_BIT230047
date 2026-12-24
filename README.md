@@ -1,16 +1,18 @@
 # Dungeon Adventure – Bài tập Lập trình Game (Chương 6–9)
 
-## Thông tin sinh viên
+## Thông tin nhóm
 
-- **Họ và tên:** Nguyễn Khắc Tuấn Bách
-- **Mã sinh viên:** BIT230047
+- **Thành viên:**
+  - Trần Vinh Trí – BIT230407
+  - Bùi Việt Anh – BIT230496
+  - Nguyễn Khắc Tuấn Bách – BIT230047
 - **Lớp:** 23IT5
 - **Repository:** https://github.com/bachnguyenkhac/BaiTap_C6-9_BIT230047
 - **Video thuyết minh:** https://www.youtube.com/watch?v=8ZoNfGxZJ2s
 
 ## Giới thiệu
 
-Game 2D top-down dungeon crawler làm bằng Unity 6 và C#, chạy trên Windows và Android. Đây là bài tập cuối kì.
+Game 2D top-down dungeon crawler làm bằng Unity 6 và C#, chạy trên Windows và Android. Đây là bài tập lớn cuối kì của nhóm.
 
 ## Mở project
 
@@ -69,4 +71,4 @@ File `Builds/Android/DungeonAdventure.apk` cần Android 8.0 trở lên, máy 64
 
 ## Hình và âm thanh
 
-Hình pixel và âm thanh do dự án tự tạo bằng code, không lấy từ nguồn ngoài. Xem `CREDITS.md`.
+Hình pixel và âm thanh do nhóm tự tạo bằng code, không lấy từ nguồn ngoài. Xem `CREDITS.md`.
