@@ -161,7 +161,7 @@ namespace DungeonAdventure.EditorTools
 
             TMP_Text gold = Counter("Gold", hud, "Icon_Gold", new Vector2(-470f, -38f));
             TMP_Text key = Counter("Key", hud, "Icon_Key", new Vector2(-310f, -38f));
-            TMP_Text highscore = Text(Rect("Highscore", hud, TopRight, new Vector2(-560f, -106f), new Vector2(380f, 42f)),
+            TMP_Text highscore = Text(Rect("Highscore", hud, TopRight, new Vector2(-36f, -122f), new Vector2(380f, 42f)),
                 "Kỷ lục: —", 26f, Gold, TextAlignmentOptions.MidlineRight, true);
             IconButton("BagButton", hud, TopRight, "Icon_Bag", new Vector2(-136f, -28f), 88f).Raises("InventoryToggleRequested");
             IconButton("PauseButton", hud, TopRight, "Icon_Pause", new Vector2(-32f, -28f), 88f).Raises("PauseToggleRequested");

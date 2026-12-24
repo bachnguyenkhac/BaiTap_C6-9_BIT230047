@@ -37,7 +37,7 @@ namespace DungeonAdventure.UI
         [SerializeField] private TMP_Text levelLabel;
         [SerializeField] private TMP_Text goldLabel;
         [SerializeField] private TMP_Text keyLabel;
-        [Tooltip("Kỷ lục điểm cao nhất, hiển thị dưới bộ đếm vàng và chìa khóa.")]
+        [Tooltip("Kỷ lục điểm cao nhất, hiển thị dưới nút túi đồ và tạm dừng.")]
         [SerializeField] private TMP_Text highscoreLabel;
 
         [Header("Ô nhanh")]
