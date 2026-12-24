@@ -28,8 +28,8 @@ namespace DungeonAdventure.Tests
 
             StatBlock stats = ProgressionRules.CalculateStats(profile, Config);
             Assert.AreEqual(180, stats.MaxHealth, "Áo giáp da cộng thêm 40 máu tối đa.");
-            Assert.AreEqual(44, stats.Attack, "Kiếm sắt cộng mạnh 24 tấn công.");
-            Assert.AreEqual(8, stats.Defense);
+            Assert.AreEqual(32, stats.Attack, "Kiếm sắt cộng 12 tấn công.");
+            Assert.AreEqual(6, stats.Defense, "Giáp da cộng 2 phòng thủ.");
             Assert.AreEqual(30, stats.MaxShield, "Giáp da tạo 30 máu ảo.");
         }
 
@@ -100,8 +100,32 @@ namespace DungeonAdventure.Tests
 
             profile.Equipment.Equip(TestData.Sword);
             StatBlock armed = ProgressionRules.CalculateStats(profile, Config);
-            Assert.AreEqual(36, armed.Attack);
+            Assert.AreEqual(24, armed.Attack);
             Assert.AreEqual(18, armed.BowAttack);
+        }
+
+        [Test]
+        public void SteelBow_HitsAsHardAsSword_ButShootsSlower()
+        {
+            var profile = new PlayerProfile();
+            profile.Equipment.Equip(TestData.Sword);
+            profile.Equipment.Equip(TestData.SteelBow);
+            StatBlock stats = ProgressionRules.CalculateStats(profile, Config);
+            Assert.AreEqual(stats.Attack, stats.BowAttack);
+            float ratio = Config.attackCooldown / Config.bowCooldown * stats.BowAttack / stats.Attack;
+            Assert.That(ratio, Is.InRange(0.6f, 0.7f), "Cung an toàn hơn nên phải yếu hơn kiếm.");
+        }
+
+        [Test]
+        public void SteelBow_ReplacesWoodBow_AndKeepsItInBag()
+        {
+            var profile = new PlayerProfile();
+            profile.Equipment.Equip(TestData.Bow);
+            Assert.IsTrue(profile.Inventory.TryAdd(TestData.SteelBow));
+            Assert.IsTrue(profile.EquipFromInventory(TestData.SteelBow));
+            Assert.AreSame(TestData.SteelBow, profile.Equipment.Get(EquipmentSlotType.Ranged));
+            Assert.AreEqual(1, profile.Inventory.CountOf(TestData.Bow));
+            Assert.AreNotSame(TestData.Bow.Icon, TestData.SteelBow.Icon, "Hai cây cung phải khác hình.");
         }
 
         [Test]

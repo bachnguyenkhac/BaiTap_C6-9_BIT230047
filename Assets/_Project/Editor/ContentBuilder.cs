@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using DungeonAdventure.Core;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.SceneManagement;
@@ -42,6 +43,18 @@ namespace DungeonAdventure.EditorTools
                 Step("Player", PrefabBuilder.BuildPlayerParts);
                 Step("UI", UiBuilder.BuildGameUi);
                 Step("Main menu", SceneBuilder.BuildMainMenuScene);
+            });
+        }
+
+        /// <summary>Dựng lại Boss và hai tầng dưới sau khi chỉnh độ khó, không đụng tới Tầng 1.</summary>
+        [MenuItem("Dungeon Adventure/Rebuild boss and floors 2-3")]
+        private static void RebuildBossAndFloors()
+        {
+            Run("build-floors", () =>
+            {
+                Step("Data", DataBuilder.BuildAll);
+                Step("Boss", PrefabBuilder.BuildBoss);
+                Step("Scenes", () => SceneBuilder.BuildDungeons(SceneNames.Dungeon02, SceneNames.DungeonBoss));
             });
         }
 

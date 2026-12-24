@@ -26,20 +26,25 @@ namespace DungeonAdventure.EditorTools
     /// </summary>
     internal static class SceneBuilder
     {
-        private static readonly Dictionary<string, (string next, string music, int gold, Func<(ItemData, int)[][]> chests)> Levels =
-            new Dictionary<string, (string, string, int, Func<(ItemData, int)[][]>)>
+        /// <summary>Hệ số của quái ở tầng Boss, dùng chung cho cả Slime do Boss gọi ra.</summary>
+        public const float MinionHealth = 1.7f;
+        public const float MinionAttack = 2f;
+
+        // health, attack: hệ số máu và sức đánh của quái thường trong tầng. Boss dùng thẳng chỉ số gốc.
+        private static readonly Dictionary<string, (string next, string music, int gold, float health, float attack, Func<(ItemData, int)[][]> chests)> Levels =
+            new Dictionary<string, (string, string, int, float, float, Func<(ItemData, int)[][]>)>
             {
-                [SceneNames.Dungeon01] = (SceneNames.Dungeon02, "Dungeon", 8, () => new[]
+                [SceneNames.Dungeon01] = (SceneNames.Dungeon02, "Dungeon", 8, 1f, 1f, () => new[]
                 {
                     new[] { (DataBuilder.IronSword, 1) },
                     new[] { (DataBuilder.HealthPotion, 2) }
                 }),
-                [SceneNames.Dungeon02] = (SceneNames.DungeonBoss, "Dungeon", 12, () => new[]
+                [SceneNames.Dungeon02] = (SceneNames.DungeonBoss, "Dungeon", 12, 1.4f, 1.5f, () => new[]
                 {
-                    new[] { (DataBuilder.LeatherArmor, 1) },
+                    new[] { (DataBuilder.LeatherArmor, 1), (DataBuilder.SteelBow, 1) },
                     new[] { (DataBuilder.VitalityRing, 1), (DataBuilder.ManaPotion, 1) }
                 }),
-                [SceneNames.DungeonBoss] = (string.Empty, "Boss", 15, () => new[]
+                [SceneNames.DungeonBoss] = (string.Empty, "Boss", 15, MinionHealth, MinionAttack, () => new[]
                 {
                     new[] { (DataBuilder.HealthPotion, 2), (DataBuilder.ManaPotion, 1) }
                 })
@@ -51,16 +56,22 @@ namespace DungeonAdventure.EditorTools
             AssetDatabase.SaveAssets();
             BuildScene(SceneNames.Bootstrap, BuildBootstrap);
             BuildMainMenuScene();
-            foreach (KeyValuePair<string, string> map in ReadMaps())
-            {
-                BuildScene(map.Key, () => BuildDungeon(map.Key, map.Value));
-            }
+            BuildDungeons(SceneNames.Dungeon01, SceneNames.Dungeon02, SceneNames.DungeonBoss);
 
             EditorBuildSettings.scenes = new[] { SceneNames.Bootstrap }.Concat(SceneNames.ContentScenes)
                 .Select(name => new EditorBuildSettingsScene(ScenePath(name), true)).ToArray();
         }
 
         public static void BuildMainMenuScene() => BuildScene(SceneNames.MainMenu, BuildMainMenu);
+
+        public static void BuildDungeons(params string[] names)
+        {
+            Dictionary<string, string> maps = ReadMaps();
+            foreach (string name in names)
+            {
+                BuildScene(name, () => BuildDungeon(name, maps[name]));
+            }
+        }
 
         public static string ScenePath(string name) => $"{Root}Scenes/{name}.unity";
 
@@ -235,6 +246,10 @@ namespace DungeonAdventure.EditorTools
                     {
                         GameObject enemy = Identify(Place("Enemies/" + type, enemies, feet), id);
                         Inspector.Set(enemy.GetComponent<EnemyMovement>(), "navigation", navigation);
+                        if (type != "Boss")
+                        {
+                            Inspector.Set(enemy.GetComponent<EnemyController>(), "healthMultiplier", level.health, "attackMultiplier", level.attack);
+                        }
                     }
 
                     void Pickup(ItemData item, int gold)

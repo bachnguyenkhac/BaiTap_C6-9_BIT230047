@@ -7,7 +7,8 @@ namespace DungeonAdventure.Enemy
     {
         bool IsBusy { get; }
         bool IsCoolingDown { get; }
-        void Initialize(EnemyData data);
+        /// <param name="attack">Sức đánh đã nhân hệ số của tầng.</param>
+        void Initialize(EnemyData data, int attack);
         bool CanStart(float distance);
         void Begin(Vector2 target);
         void Cancel();

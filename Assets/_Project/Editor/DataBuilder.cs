@@ -18,6 +18,7 @@ namespace DungeonAdventure.EditorTools
         public static ItemData Key => ProjectAssets.Asset<ItemData>(ProjectAssets.Data + "Items/Key.asset");
         public static ItemData IronSword => ProjectAssets.Asset<EquipmentData>(ProjectAssets.Data + "Weapons/IronSword.asset");
         public static ItemData WoodBow => ProjectAssets.Asset<EquipmentData>(ProjectAssets.Data + "Weapons/WoodBow.asset");
+        public static ItemData SteelBow => ProjectAssets.Asset<EquipmentData>(ProjectAssets.Data + "Weapons/SteelBow.asset");
         public static ItemData LeatherArmor => ProjectAssets.Asset<EquipmentData>(ProjectAssets.Data + "Items/LeatherArmor.asset");
         public static ItemData VitalityRing => ProjectAssets.Asset<EquipmentData>(ProjectAssets.Data + "Items/VitalityRing.asset");
         public static PlayerConfig Config => ProjectAssets.Asset<PlayerConfig>(ProjectAssets.Data + "Player/PlayerConfig.asset");
@@ -37,17 +38,19 @@ namespace DungeonAdventure.EditorTools
             Item(HealthPotion, "health_potion", "Thuốc hồi máu", "Hồi 40 máu.", "HealthPotion", ItemType.Consumable, 9, "healthRestored", 40);
             Item(ManaPotion, "mana_potion", "Thuốc hồi mana", "Hồi 25 mana.", "ManaPotion", ItemType.Consumable, 9, "manaRestored", 25);
             Item(Key, "key", "Chìa khóa", "Mở một cánh cửa khóa rồi biến mất.", "Key", ItemType.Key, 9);
-            Item(IronSword, "iron_sword", "Kiếm sắt", "+24 tấn công.", "IronSword", ItemType.Equipment, 1,
-                "slot", EquipmentSlotType.Weapon, "attackBonus", 24);
+            Item(IronSword, "iron_sword", "Kiếm sắt", "+12 tấn công.", "IronSword", ItemType.Equipment, 1,
+                "slot", EquipmentSlotType.Weapon, "attackBonus", 12);
             Item(WoodBow, "wood_bow", "Cung gỗ", "+6 tấn công khi bắn. Đánh từ xa.", "WoodBow", ItemType.Equipment, 1,
                 "slot", EquipmentSlotType.Ranged, "attackBonus", 6);
-            Item(LeatherArmor, "leather_armor", "Giáp da", "+4 phòng thủ, +40 máu tối đa, +30 máu ảo.", "LeatherArmor", ItemType.Equipment, 1,
-                "slot", EquipmentSlotType.Armor, "defenseBonus", 4, "maxHealthBonus", 40, "shieldBonus", 30);
+            Item(SteelBow, "steel_bow", "Cung thép", "+12 tấn công khi bắn. Đánh từ xa.", "SteelBow", ItemType.Equipment, 1,
+                "slot", EquipmentSlotType.Ranged, "attackBonus", 12);
+            Item(LeatherArmor, "leather_armor", "Giáp da", "+2 phòng thủ, +40 máu tối đa, +30 máu ảo.", "LeatherArmor", ItemType.Equipment, 1,
+                "slot", EquipmentSlotType.Armor, "defenseBonus", 2, "maxHealthBonus", 40, "shieldBonus", 30);
             Item(VitalityRing, "vitality_ring", "Nhẫn sinh lực", "+20 máu tối đa.", "VitalityRing", ItemType.Equipment, 1,
                 "slot", EquipmentSlotType.Accessory, "maxHealthBonus", 20);
 
             var database = ProjectAssets.Asset<ItemDatabase>(ProjectAssets.Data + "Items/ItemDatabase.asset");
-            Inspector.Set(database, "items", new[] { HealthPotion, ManaPotion, Key, IronSword, WoodBow, LeatherArmor, VitalityRing });
+            Inspector.Set(database, "items", new[] { HealthPotion, ManaPotion, Key, IronSword, WoodBow, SteelBow, LeatherArmor, VitalityRing });
             Inspector.Set(Session, "config", Config, "itemDatabase", database, "startingEquipment", new[] { WoodBow });
             EditorUtility.SetDirty(Config);
             Inspector.Set(Input, "actions", ProjectAssets.Load<InputActionAsset>(ProjectAssets.Root + "Settings/DungeonInputActions.inputactions"));

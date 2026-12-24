@@ -230,6 +230,8 @@ MonoBehaviour:
   enemyKilled: {fileID: 11400000, guid: c4ee375231e953f4ab337d3105104575, type: 2}
   sfxRequested: {fileID: 11400000, guid: 0650f397b2ce2074395544e431a50b33, type: 2}
   deathClip: {fileID: 8300000, guid: 4d7165781d147f44d9add29dc38d6b00, type: 3}
+  healthMultiplier: 1
+  attackMultiplier: 1
 --- !u!114 &3330785267562086627
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -259,6 +261,8 @@ MonoBehaviour:
   hitbox: {fileID: 285787729991104872}
   projectilePool: {fileID: 11400000, guid: 5c0195b418bec1a4ba1e853dedaea2d6, type: 2}
   minionPrefab: {fileID: 1357101475133744413, guid: 038768f6392b24949a5c6c70f21e8d2c, type: 3}
+  minionHealthMultiplier: 1.7
+  minionAttackMultiplier: 2
   circleWarning: {fileID: 7415541228100081350}
   lineWarning: {fileID: 3097630364599598555}
   slamRadius: 1.7
@@ -343,7 +347,7 @@ MonoBehaviour:
   m_Light2DProvider:
     rid: -2
   m_SelectionSources:
-    rid: 8202860691402784857
+    rid: 8202860875106746461
   m_FalloffIntensity: 0.5
   m_Color: {r: 1, g: 0.4, b: 0.25, a: 1}
   m_Intensity: 0.7
@@ -389,7 +393,7 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 8202860691402784857
+    - rid: 8202860875106746461
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_SelectedHashCode: 3

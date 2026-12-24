@@ -281,7 +281,7 @@ namespace DungeonAdventure.EditorTools
             SavePrefab(go, $"Enemies/{name}");
         }
 
-        private static void BuildBoss()
+        public static void BuildBoss()
         {
             GameObject go = CreateEnemy("Boss", "Enemies/Boss/Boss_Idle_0", 0.75f, 0.6f, 2.4f,
                 out EnemyMovement _, out EnemyAnimator _, out EnemySensor _);
@@ -294,6 +294,7 @@ namespace DungeonAdventure.EditorTools
 
             Inspector.Set(go.AddComponent<BossController>(), "enemy", go.GetComponent<EnemyController>(), "hitbox", AddHitbox(go, PlayerMask),
                 "projectilePool", DataBuilder.Projectile("Fireball"), "minionPrefab", Prefab<EnemyController>("Enemies/Slime"),
+                "minionHealthMultiplier", SceneBuilder.MinionHealth, "minionAttackMultiplier", SceneBuilder.MinionAttack,
                 "circleWarning", circle, "lineWarning", line, "bossHealthChanged", Event<FloatEventChannel>("BossHealthChanged"),
                 "bossDied", Event<GameEventChannel>("BossDied"), "toastRequested", Toast, "sfxRequested", SfxChannel,
                 "roarClip", Sfx("BossRoar"), "slamClip", Sfx("Slam"), "castClip", Sfx("Shoot"));

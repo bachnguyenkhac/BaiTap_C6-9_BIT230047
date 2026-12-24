@@ -19,14 +19,16 @@ namespace DungeonAdventure.Enemy
         [SerializeField, Min(0.1f)] private float hitRadius = 0.6f;
 
         private EnemyData data;
+        private int attack;
         private float readyAt;
 
         public bool IsBusy { get; private set; }
         public bool IsCoolingDown => Time.time < readyAt;
 
-        public void Initialize(EnemyData enemyData)
+        public void Initialize(EnemyData enemyData, int attackPower)
         {
             data = enemyData;
+            attack = attackPower;
         }
 
         public bool CanStart(float distance)
@@ -64,7 +66,7 @@ namespace DungeonAdventure.Enemy
 
             movement.Stop();
             Vector2 chest = movement.Position + Vector2.up * 0.35f;
-            hitbox.StrikeCircle(chest + direction * 0.5f, hitRadius, new DamageInfo(data.attack, chest, 5f));
+            hitbox.StrikeCircle(chest + direction * 0.5f, hitRadius, new DamageInfo(attack, chest, 5f));
             yield return new WaitForSeconds(data.attackRecovery);
 
             readyAt = Time.time + data.attackCooldown;

@@ -45,6 +45,7 @@ namespace DungeonAdventure.UI
         [SerializeField] private Image swordIcon;
         [Tooltip("Hình kiếm khi chưa nhặt được thanh kiếm nào.")]
         [SerializeField] private Sprite defaultSword;
+        [SerializeField] private Image bowIcon;
         [SerializeField] private GameObject swordSelection;
         [SerializeField] private GameObject bowSelection;
         [SerializeField] private TMP_Text healthPotionLabel;
@@ -155,6 +156,12 @@ namespace DungeonAdventure.UI
 
             EquipmentData sword = profile.Equipment.Get(EquipmentSlotType.Weapon);
             swordIcon.sprite = sword != null ? sword.Icon : defaultSword;
+            EquipmentData bow = profile.Equipment.Get(EquipmentSlotType.Ranged);
+            if (bow != null)
+            {
+                bowIcon.sprite = bow.Icon;
+            }
+
             swordSelection.SetActive(profile.SelectedWeapon == WeaponSlot.Melee);
             bowSelection.SetActive(profile.SelectedWeapon == WeaponSlot.Bow);
         }

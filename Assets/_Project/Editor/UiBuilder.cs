@@ -181,7 +181,7 @@ namespace DungeonAdventure.EditorTools
             IconButton("PauseButton", hud, TopRight, "Icon_Pause", new Vector2(-32f, -28f), 88f).Raises("PauseToggleRequested");
 
             GameObject swordSelection = WeaponSlot("WeaponMelee", hud, "Icon_WoodSword", "1", -235f, out Image swordIcon);
-            GameObject bowSelection = WeaponSlot("WeaponBow", hud, "Icon_WoodBow", "2", -125f, out _);
+            GameObject bowSelection = WeaponSlot("WeaponBow", hud, "Icon_WoodBow", "2", -125f, out Image bowIcon);
             TMP_Text healthPotion = QuickSlot("HealthPotion", hud, "Icon_HealthPotion", "K", 15f, out _);
             TMP_Text skill = QuickSlot("Skill", hud, "Icon_Spin", "Q", 125f, out Image cooldown);
             skill.gameObject.SetActive(false);
@@ -203,7 +203,7 @@ namespace DungeonAdventure.EditorTools
                 "healthFill", health, "healthLabel", healthLabel, "shieldBar", shieldBar, "shieldFill", shield, "shieldLabel", shieldLabel,
                 "manaFill", mana, "manaLabel", manaLabel, "experienceFill", experience,
                 "levelLabel", level, "goldLabel", gold, "keyLabel", key, "healthPotionLabel", healthPotion, "manaPotionLabel", manaPotion,
-                "swordIcon", swordIcon, "defaultSword", swordIcon.sprite, "swordSelection", swordSelection, "bowSelection", bowSelection,
+                "swordIcon", swordIcon, "bowIcon", bowIcon, "defaultSword", swordIcon.sprite, "swordSelection", swordSelection, "bowSelection", bowSelection,
                 "skillCooldownFill", cooldown, "bossBar", bossBar, "bossFill", bossFill, "promptBox", prompt.gameObject, "promptLabel", promptLabel);
             return hud.gameObject;
         }

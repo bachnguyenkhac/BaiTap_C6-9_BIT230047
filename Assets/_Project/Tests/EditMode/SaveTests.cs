@@ -119,6 +119,17 @@ namespace DungeonAdventure.Tests
         }
 
         [Test]
+        public void SaveThenLoad_KeepsSteelBow_InsteadOfStartingBow()
+        {
+            session.StartNew();
+            session.Profile.Equipment.Equip(TestData.SteelBow);
+            SaveData saved = session.Capture();
+            session.StartNew();
+            session.Restore(saved);
+            Assert.AreSame(TestData.SteelBow, session.Profile.Equipment.Get(EquipmentSlotType.Ranged));
+        }
+
+        [Test]
         public void Restore_UnknownSelectedWeapon_FallsBackToSword()
         {
             session.StartNew();

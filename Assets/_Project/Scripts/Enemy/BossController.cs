@@ -15,6 +15,8 @@ namespace DungeonAdventure.Enemy
         [SerializeField] private MeleeHitbox hitbox;
         [SerializeField] private ProjectilePool projectilePool;
         [SerializeField] private EnemyController minionPrefab;
+        [SerializeField, Min(0.1f)] private float minionHealthMultiplier = 1.7f;
+        [SerializeField, Min(0.1f)] private float minionAttackMultiplier = 2f;
 
         [Header("Vùng cảnh báo")]
         [SerializeField] private SpriteRenderer circleWarning;
@@ -39,6 +41,7 @@ namespace DungeonAdventure.Enemy
         [SerializeField] private AudioClip castClip;
 
         private EnemyData data;
+        private int attack;
         private float readyAt;
         private bool hasAppeared;
 
@@ -46,9 +49,10 @@ namespace DungeonAdventure.Enemy
         public bool IsCoolingDown => Time.time < readyAt;
         public bool IsEnraged { get; private set; }
 
-        public void Initialize(EnemyData enemyData)
+        public void Initialize(EnemyData enemyData, int attackPower)
         {
             data = enemyData;
+            attack = attackPower;
         }
 
         private void Awake()
@@ -130,7 +134,7 @@ namespace DungeonAdventure.Enemy
 
             circleWarning.enabled = false;
             sfxRequested.RaiseIfSet(slamClip);
-            hitbox.StrikeCircle(center, slamRadius, new DamageInfo(data.attack, origin, 8f));
+            hitbox.StrikeCircle(center, slamRadius, new DamageInfo(attack, origin, 8f));
             yield return new WaitForSeconds(data.attackRecovery);
             FinishAttack();
         }
@@ -161,7 +165,7 @@ namespace DungeonAdventure.Enemy
                 if (!hasHit)
                 {
                     Vector2 center = enemy.Movement.Position + Vector2.up * 0.5f;
-                    hasHit = hitbox.StrikeCircle(center, 1f, new DamageInfo(data.attack, center - direction * 0.5f, 9f)) > 0;
+                    hasHit = hitbox.StrikeCircle(center, 1f, new DamageInfo(attack, center - direction * 0.5f, 9f)) > 0;
                 }
 
                 yield return new WaitForFixedUpdate();
@@ -189,7 +193,7 @@ namespace DungeonAdventure.Enemy
             {
                 float angle = (offset + i * 360f / radialProjectiles) * Mathf.Deg2Rad;
                 var direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-                projectilePool.Get(center + direction * 0.9f).Launch(direction, 4.5f, data.attack * 2 / 3);
+                projectilePool.Get(center + direction * 0.9f).Launch(direction, 4.5f, attack * 2 / 3);
             }
 
             sfxRequested.RaiseIfSet(castClip);
@@ -240,6 +244,7 @@ namespace DungeonAdventure.Enemy
                 Vector2Int cell = grid.WorldToCell(enemy.Movement.Position + side * 2.5f);
                 Vector2 position = grid.IsWalkable(cell) ? grid.CellCenter(cell) : enemy.Movement.Position;
                 EnemyController minion = Instantiate(minionPrefab, position, Quaternion.identity);
+                minion.SetStrength(minionHealthMultiplier, minionAttackMultiplier);
                 minion.Movement.SetNavigation(grid);
                 minion.Sensor.Alert();
             }

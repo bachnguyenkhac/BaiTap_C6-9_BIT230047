@@ -20,14 +20,16 @@ namespace DungeonAdventure.Enemy
         [SerializeField, Min(0.5f)] private float projectileSpeed = 5f;
 
         private EnemyData data;
+        private int attack;
         private float readyAt;
 
         public bool IsBusy { get; private set; }
         public bool IsCoolingDown => Time.time < readyAt;
 
-        public void Initialize(EnemyData enemyData)
+        public void Initialize(EnemyData enemyData, int attackPower)
         {
             data = enemyData;
+            attack = attackPower;
         }
 
         public bool CanStart(float distance)
@@ -61,7 +63,7 @@ namespace DungeonAdventure.Enemy
             Vector2 aim = (sensor.HasTarget ? sensor.TargetPosition : target) + Vector2.up * MuzzleHeight;
             Vector2 origin = movement.Position + Vector2.up * MuzzleHeight;
             Vector2 direction = (aim - origin).normalized;
-            projectilePool.Get(origin + direction * 0.4f).Launch(direction, projectileSpeed, data.attack);
+            projectilePool.Get(origin + direction * 0.4f).Launch(direction, projectileSpeed, attack);
             sfxRequested.RaiseIfSet(shootClip);
             yield return new WaitForSeconds(data.attackRecovery);
 
