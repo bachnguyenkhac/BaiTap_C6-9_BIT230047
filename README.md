@@ -1,4 +1,4 @@
-# Dungeon Adventure – Bài tập Lập trình Game (Chương 6–9)
+# Dungeon Adventure
 
 ## Thông tin nhóm
 
@@ -7,8 +7,6 @@
   - Bùi Việt Anh – BIT230496
   - Nguyễn Khắc Tuấn Bách – BIT230047
 - **Lớp:** 23IT5
-- **Repository:** https://github.com/bachnguyenkhac/BaiTap_C6-9_BIT230047
-- **Video thuyết minh:** https://www.youtube.com/watch?v=8ZoNfGxZJ2s
 
 ## Giới thiệu
 
