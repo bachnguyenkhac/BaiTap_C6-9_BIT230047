@@ -227,7 +227,7 @@ namespace DungeonAdventure.EditorTools
             bowRenderer.enabled = false;
             var bow = go.AddComponent<PlayerBow>();
             Inspector.Set(bow, "config", config, "stats", stats, "arrowPool", DataBuilder.Projectile("PlayerArrow"), "bowRenderer", bowRenderer,
-                "obstacleLayers", ObstacleMask, "sfxRequested", SfxChannel, "shootClip", Sfx("Shoot"));
+                "blockingLayers", (LayerMask)(ObstacleMask | EnemyMask), "sfxRequested", SfxChannel, "shootClip", Sfx("Shoot"));
 
             var combat = go.AddComponent<PlayerCombat>();
             Inspector.Set(combat, "session", DataBuilder.Session, "bow", bow, "input", DataBuilder.Input, "config", config, "movement", movement, "playerAnimator", playerAnimator,

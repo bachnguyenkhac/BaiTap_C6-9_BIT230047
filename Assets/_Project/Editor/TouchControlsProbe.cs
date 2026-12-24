@@ -35,6 +35,7 @@ namespace DungeonAdventure.EditorTools
         private static Touchscreen screen;
         private static Mouse mouse;
         private static double resumeAt;
+        private static int resumeFrame;
         private static double startedAt;
         private static int attacks;
         private static int shots;
@@ -53,6 +54,7 @@ namespace DungeonAdventure.EditorTools
             EditorReport.Begin(Report);
 
             failures = attacks = 0;
+            resumeFrame = 0;
             oldEditorBehavior = InputSystem.settings.editorInputBehaviorInPlayMode;
             PlayModeWindow.SetCustomRenderingResolution(2400, 1080, "Dien thoai 20:9");
             EditorSceneManager.OpenScene(SceneBuilder.ScenePath(SceneNames.Bootstrap));
@@ -65,7 +67,7 @@ namespace DungeonAdventure.EditorTools
 
         private static void Tick()
         {
-            if (!EditorApplication.isPlaying || EditorApplication.timeSinceStartup < resumeAt)
+            if (!EditorApplication.isPlaying || EditorApplication.timeSinceStartup < resumeAt || Time.frameCount < resumeFrame)
             {
                 return;
             }
@@ -80,6 +82,9 @@ namespace DungeonAdventure.EditorTools
                 if (steps.MoveNext())
                 {
                     resumeAt = EditorApplication.timeSinceStartup + steps.Current;
+
+                    // Máy khựng thì chạm và nhấc tay có thể rơi vào cùng một khung hình, khác hẳn ngón tay thật.
+                    resumeFrame = Time.frameCount + 3;
                     return;
                 }
 

@@ -14,12 +14,14 @@ namespace DungeonAdventure.Player
         private static readonly Vector2 ChestOffset = new Vector2(0f, 0.45f);
         private const float HoldDistance = 0.45f;
         private const float MuzzleDistance = 0.6f;
+        private const float ArrowRadius = 0.1f;
 
         [SerializeField] private PlayerConfig config;
         [SerializeField] private PlayerStats stats;
         [SerializeField] private ProjectilePool arrowPool;
         [SerializeField] private SpriteRenderer bowRenderer;
-        [SerializeField] private LayerMask obstacleLayers;
+        [Tooltip("Tường và quái: có gì chắn trước ngực thì tên xuất phát từ ngực.")]
+        [SerializeField] private LayerMask blockingLayers;
         [SerializeField] private AudioClipEventChannel sfxRequested;
         [SerializeField] private AudioClip shootClip;
 
@@ -62,8 +64,9 @@ namespace DungeonAdventure.Player
             Vector2 chest = (Vector2)transform.position + ChestOffset;
             Vector2 muzzle = chest + facing * MuzzleDistance;
 
-            // Đứng sát tường thì thả tên ngay trước ngực, nếu không tên sẽ xuất hiện bên kia tường.
-            if (Physics2D.Linecast(chest, muzzle, obstacleLayers))
+            // Đứng sát tường thì tên sẽ hiện ra bên kia tường, quái áp sát thì tên hiện ra sau lưng nó.
+            // Gặp cả hai trường hợp đều thả tên ngay trước ngực.
+            if (Physics2D.CircleCast(chest, ArrowRadius, facing, MuzzleDistance, blockingLayers))
             {
                 muzzle = chest;
             }

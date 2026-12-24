@@ -143,7 +143,7 @@ namespace DungeonAdventure.EditorTools
 
             // Đợi thông báo tên tầng biến mất để không che ảnh.
             yield return 2.5d;
-            foreach (Func<IEnumerable<double>> part in new Func<IEnumerable<double>>[] { FourDirections, Damage, Walls, SwitchingMidShot, HudAndPotions, SavingAndPrompt, DeathMidShot, RetryAndConfirm })
+            foreach (Func<IEnumerable<double>> part in new Func<IEnumerable<double>>[] { FourDirections, Damage, PointBlank, Walls, SwitchingMidShot, HudAndPotions, SavingAndPrompt, DeathMidShot, RetryAndConfirm })
             {
                 foreach (double wait in part())
                 {
@@ -222,6 +222,33 @@ namespace DungeonAdventure.EditorTools
             Check(before - health.Current == 18, $"tên trúng Slime áp sát: {before} còn {health.Current}");
             health.Heal(100);
             Place(slime.GetComponent<Rigidbody2D>(), home + Vector2.right * 40f);
+        }
+
+        private static IEnumerable<double> PointBlank()
+        {
+            // Quái không va chạm với nhân vật nên lúc lao vào đánh có thể đứng chồng lên nhau.
+            EnemyController slime = Slime();
+            var health = slime.GetComponent<Health>();
+            Vector2 home = Player.transform.position;
+            foreach ((Key key, Vector2 facing) in new[] { (Key.D, Vector2.right), (Key.A, Vector2.left), (Key.W, Vector2.up), (Key.S, Vector2.down) })
+            {
+                Place(Player.GetComponent<Rigidbody2D>(), home);
+                foreach (double wait in Tap(key)) yield return wait;
+                foreach (float distance in new[] { 0.05f, 0.3f })
+                {
+                    health.Heal(100);
+                    int before = health.Current;
+                    Place(slime.GetComponent<Rigidbody2D>(), (Vector2)Player.transform.position + facing * distance);
+                    yield return 0.1d;
+                    foreach (double wait in Tap(Key.J)) yield return wait;
+                    yield return 0.75d;
+                    Check(before - health.Current == 18, $"tên trúng Slime cách {distance} ô, hướng {facing}: {before} còn {health.Current}");
+                }
+            }
+
+            health.Heal(100);
+            Place(slime.GetComponent<Rigidbody2D>(), home + Vector2.right * 40f);
+            Place(Player.GetComponent<Rigidbody2D>(), home);
         }
 
         private static IEnumerable<double> Walls()
