@@ -22,9 +22,9 @@ Game được xây dựng hoàn toàn bằng code: dữ liệu cân bằng, Pref
 
 - **3 tầng hầm ngục** với địa hình riêng, 5 Scene (`Bootstrap`, `MainMenu`, `Dungeon_01`, `Dungeon_02`, `Dungeon_Boss`).
 - **4 loại quái thường** (Slime, Goblin, Skeleton, Mage) và **Boss Chúa Ngục 2 giai đoạn**.
-- **Chiến đấu real-time**: đánh thường, kỹ năng Chém xoáy, đẩy lùi, bất tử ngắn sau khi trúng đòn, hiệu ứng trúng đòn và số sát thương bay lên.
+- **Chiến đấu real-time**: chém kiếm hoặc bắn cung (đổi nhanh bằng phím 1, 2), kỹ năng Chém xoáy, đẩy lùi, bất tử ngắn sau khi trúng đòn, hiệu ứng trúng đòn và số sát thương bay lên.
 - **Lên cấp và học kỹ năng**: kinh nghiệm từ quái, tối đa cấp 10.
-- **Trang bị và túi đồ**: 20 ô đồ, 3 ô trang bị (Vũ khí, Giáp, Trang sức), tự động mặc trang bị khi nhặt.
+- **Trang bị và túi đồ**: 20 ô đồ, 4 ô trang bị (Kiếm, Cung, Giáp, Trang sức), tự động mặc trang bị khi nhặt.
 - **Máu ảo**: thanh khiên riêng do Giáp da tạo ra, hấp thụ sát thương trước khi trừ máu thật.
 - **Nâng cấp ở bàn thờ**: mua thêm máu, tấn công, phòng thủ bằng vàng; giá tăng dần.
 - **Khám phá hầm ngục**: rương báu, chìa khóa, cửa khóa, bẫy gai, bẫy tên, tinh thể lưu game, cổng qua tầng.
@@ -38,10 +38,12 @@ Game được xây dựng hoàn toàn bằng code: dữ liệu cân bằng, Pref
 | Hành động | Bàn phím / chuột | Gamepad | Trên màn hình cảm ứng |
 | --- | --- | --- | --- |
 | Di chuyển | W A S D, phím mũi tên | Cần trái | Joystick ảo bên trái |
-| Tấn công | J, chuột trái | Nút West (X) | Nút kiếm |
+| Tấn công bằng vũ khí đang chọn | J, chuột trái | Nút West (X) | Nút đánh (hình vũ khí đang chọn) |
+| Chọn kiếm | 1 | D-pad trái | Nút kiếm |
+| Chọn cung | 2 | D-pad phải | Nút cung |
 | Chém xoáy (tốn 15 mana) | Q | Nút North (Y) | Nút kỹ năng |
-| Dùng thuốc hồi máu | 1 | LB | Nút bình máu |
-| Dùng thuốc hồi mana | 2 | RB | Nút bình mana |
+| Dùng thuốc hồi máu | K | LB | Nút bình máu |
+| Dùng thuốc hồi mana | L | RB | Nút bình mana |
 | Tương tác (rương, cửa, bàn thờ, tinh thể lưu…) | E | Nút South (A) | Nút tương tác |
 | Mở / đóng túi đồ | I, Tab | Select | Nút túi đồ |
 | Tạm dừng / tiếp tục | Esc | Start | Nút tạm dừng |
@@ -115,8 +117,10 @@ Chỉ số gốc nằm trong `Assets/_Project/ScriptableObjects/Player/PlayerCon
 **Công thức chiến đấu**
 
 - Sát thương nhận vào = `max(1, tấn công − phòng thủ)`.
-- Đánh thường: hồi chiêu 0,45 giây, tầm với 0,85, có thời gian lấy đòn 0,08 giây, đẩy lùi 5.
-- **Chém xoáy**: tốn 15 mana, hồi chiêu 4 giây, sát thương `150% tấn công` lên mọi quái trong bán kính 1,9, đẩy lùi mạnh hơn.
+- **Kiếm**: hồi chiêu 0,45 giây, tầm với 0,85, có thời gian lấy đòn 0,08 giây, đẩy lùi 5.
+- **Cung**: hồi chiêu 0,7 giây, giương cung 0,15 giây, tầm khoảng 9 ô, không giới hạn số tên. Tên bay theo 4 hướng nhân vật đang nhìn, trúng quái đầu tiên và không xuyên tường. Sát thương tính từ tấn công gốc +6 của Cung gỗ, không hưởng +24 của Kiếm sắt.
+- Hai vũ khí dùng chung thời gian hồi nên đổi liên tục không giúp đánh nhanh hơn.
+- **Chém xoáy**: tốn 15 mana, hồi chiêu 4 giây, sát thương `150% tấn công` lên mọi quái trong bán kính 1,9, đẩy lùi mạnh hơn. Luôn tính theo kiếm dù đang cầm cung.
 - Sau khi trúng đòn, nhân vật có 0,6 giây bất tử ngắn để không bị trừ máu liên tục mỗi khung hình.
 - **Máu ảo** hấp thụ sát thương trước: nếu máu ảo còn 30 và nhận 12 sát thương thì máu ảo còn 18, máu thật không đổi; khi máu ảo về 0 mới trừ máu thật.
 
@@ -127,7 +131,8 @@ Chỉ số gốc nằm trong `Assets/_Project/ScriptableObjects/Player/PlayerCon
 | Thuốc hồi máu | Tiêu hao | Hồi 40 máu | Tối đa 9 |
 | Thuốc hồi mana | Tiêu hao | Hồi 25 mana | Tối đa 9 |
 | Chìa khóa | Chìa khóa | Mở một cửa khóa rồi biến mất | Tối đa 9 |
-| Kiếm sắt | Vũ khí | **+24 tấn công** | 1 |
+| Kiếm sắt | Kiếm | **+24 tấn công** | 1 |
+| Cung gỗ | Cung | **+6 tấn công khi bắn**; có sẵn từ đầu game | 1 |
 | Giáp da | Giáp | **+4 phòng thủ, +40 máu tối đa, +30 máu ảo** | 1 |
 | Nhẫn sinh lực | Trang sức | **+20 máu tối đa** | 1 |
 
@@ -177,6 +182,7 @@ Không đủ vàng thì nút tương ứng bị khóa; giá của mọi loại n
 - **Cửa khóa** cần chìa khóa trong túi; mở cửa sẽ tiêu một chìa.
 - **Bẫy gai** trồi lên theo chu kỳ, có khung hình báo trước rồi mới gây sát thương (12); **bẫy tên** bắn tên bay ngang qua hành lang khi nhân vật ở gần (12 sát thương, mỗi 2,2 giây).
 - **Tinh thể lưu**: tương tác để lưu game và đặt điểm hồi sinh tại chỗ. Khi quay lại bằng **Tiếp tục**, nhân vật xuất hiện tại tinh thể đã lưu gần nhất.
+- **Chơi lại** sau khi gục ngã cho ít nhất 50% máu tối đa, để bản lưu lúc gần chết không bị kẹt. **Tiếp tục** từ menu giữ nguyên máu đã lưu.
 - **Tự động lưu** khi bắt đầu vào mỗi tầng mới. **Chiến thắng** sẽ xóa file lưu để lần sau bắt đầu lại từ đầu.
 
 ## Lưu game và cài đặt
@@ -185,8 +191,9 @@ Không đủ vàng thì nút tương ứng bị khóa; giá của mọi loại n
 
 - Đường dẫn: `Application.persistentDataPath/save.json` (trên Windows: `%USERPROFILE%\AppData\LocalLow\...`; trên Android: thư mục dữ liệu riêng của ứng dụng).
 - Ghi/đọc bằng `JsonUtility`, kiểm tra lỗi an toàn: file hỏng hoặc thiếu thì bỏ qua, không làm treo game.
-- Nội dung chính: phiên bản, mã lượt chơi (`runId`), Scene hiện tại, điểm hồi sinh, thời gian chơi, cấp, kinh nghiệm, máu, mana, vàng, số lần nâng cấp máu/tấn công/phòng thủ, danh sách vật phẩm trong túi (theo `id` và số lượng), danh sách trang bị đang mặc, danh sách đối tượng đã hoàn thành (rương đã mở, cửa đã mở…).
-- Bản lưu cũ chưa có `runId` vẫn đọc được bình thường; khi nạp, game tự sinh mã lượt mới cho lần chơi đó.
+- Nội dung chính: phiên bản, mã lượt chơi (`runId`), Scene hiện tại, điểm hồi sinh, thời gian chơi, cấp, kinh nghiệm, máu, mana, vàng, số lần nâng cấp máu/tấn công/phòng thủ, danh sách vật phẩm trong túi (theo `id` và số lượng), danh sách trang bị đang mặc, vũ khí đang chọn, danh sách đối tượng đã hoàn thành (rương đã mở, cửa đã mở…).
+- Bản lưu cũ chưa có `runId` vẫn đọc được bình thường; khi nạp, game tự sinh mã lượt mới cho lần chơi đó. Bản lưu cũ chưa có cung cũng đọc được: game tự thêm Cung gỗ và chọn kiếm.
+- Bấm **Chơi mới** khi đang có bản lưu thì game hỏi lại trước khi ghi đè.
 
 Ví dụ rút gọn:
 
@@ -226,7 +233,7 @@ Ví dụ rút gọn:
   - **Cấp**: cấp độ nhân vật (tối đa 10).
   - **Vàng**: số vàng đang có khi kết thúc.
   - **Số lần nâng cấp**: tổng số lần đã mua ở bàn thờ (máu + tấn công + phòng thủ).
-  - **Số trang bị đang mặc**: đếm các món trong 3 ô Vũ khí / Giáp / Trang sức.
+  - **Số trang bị đang mặc**: đếm các món trong 3 ô Kiếm / Giáp / Trang sức. Cung không tính vì ai cũng có sẵn.
   - **Thưởng hạ Boss**: `+5000` khi thắng; `0` khi thua.
   - **Thưởng thời gian** (chỉ khi thắng): `max(0, 1800 − thời gian chơi tính bằng giây)`; khi thua không có thưởng thời gian.
 - **Bảng xếp hạng** lưu tối đa **10 thành tích** trong `Application.persistentDataPath/leaderboard.json`, sắp xếp điểm giảm dần. Hòa điểm thì ưu tiên lượt thắng, rồi thời gian chơi ngắn hơn, rồi lượt lập sớm hơn.
@@ -271,7 +278,7 @@ README.md, CREDITS.md
 | Thư mục | Nội dung |
 | --- | --- |
 | `Core` | Các kênh sự kiện (`EventChannel`, `StringEventChannel`, `AudioClipEventChannel`, `GameStateEventChannel`…), `GameSettings`, `GameState`, `SceneNames`, `ComponentPool`, `PersistentId`, `SpriteLoop` |
-| `Player` | `PlayerProfile`, `ProgressionRules`, `StatBlock`, `PlayerStats`, `PlayerCombat`, `PlayerMovement`, `PlayerSkill`, `PlayerLevel`, `PlayerMana`, `PlayerInteractor`, `InputReader`, `PlayerAnimator`, `PlayerCharacter`, `PlayerConfig` |
+| `Player` | `PlayerProfile`, `ProgressionRules`, `StatBlock`, `PlayerStats`, `PlayerCombat`, `PlayerBow`, `WeaponSlot`, `PlayerMovement`, `PlayerSkill`, `PlayerLevel`, `PlayerMana`, `PlayerInteractor`, `InputReader`, `PlayerAnimator`, `PlayerCharacter`, `PlayerConfig` |
 | `Enemy` | `EnemyController`, `EnemyStateMachine` và các trạng thái `Idle/Patrol/Chase/Attack/Hurt/Death`, `EnemySensor`, `EnemyMovement`, `EnemyData`, `MeleeAttack`, `RangedAttack`, `BossController`, `NavigationGrid`, `GridPathfinder`, `LootDropper` |
 | `Combat` | `Health`, `DamageCalculator`, `DamageInfo`, `MeleeHitbox`, `Projectile`, `ProjectilePool`, `EffectPool`, `DamagePopup`, `DamagePopupPool`, `HitFlash` |
 | `Items` | `ItemData`, `ConsumableData`, `EquipmentData`, `ItemDatabase`, `ItemPickup`, `Chest`, `LockedDoor`, `SavePoint`, `UpgradeAltar`, `LevelExit`, `SpikeTrap`, `ArrowTrap` |
@@ -279,7 +286,7 @@ README.md, CREDITS.md
 | `Managers` | `GameManager` (luồng game, trạng thái, tạm dừng), `SceneLoader`, `AudioManager`, `CameraFollow`, `LevelController`, `MusicStarter`, `BootstrapLoader` |
 | `SaveSystem` | `GameSession`, `PlayerProfile` được lưu/khôi phục qua `SaveData` (kèm `runId`), `JsonFileStorage`, `SaveManager` |
 | `Scoring` | `ScoreRules`, `ScoreBreakdown`, `ScoreEntry`, `Leaderboard`, `LeaderboardData`, `LeaderboardStorage`, `LeaderboardService` |
-| `UI` | `HudView`, `MainMenuView`, `SettingsView`, `PauseView`, `InventoryView`, `InventorySlotView`, `UpgradeView`, `GameOverView`, `VictoryView`, `LeaderboardView`, `LeaderboardRowView`, `ToastView`, `TouchControls`, `SafeAreaFitter`, `UIManager`, `RaiseEventButton`, `ButtonSound` |
+| `UI` | `HudView`, `MainMenuView`, `SettingsView`, `PauseView`, `InventoryView`, `InventorySlotView`, `UpgradeView`, `GameOverView`, `VictoryView`, `LeaderboardView`, `LeaderboardRowView`, `ToastView`, `SelectedWeaponIcon`, `TouchControls`, `SafeAreaFitter`, `UIManager`, `RaiseEventButton`, `ButtonSound` |
 
 ### Scene
 
@@ -308,8 +315,8 @@ Các Scene nội dung được nạp chồng (additive) lên `Bootstrap` và tha
 ## Các phần đã thực hiện theo đề bài
 
 - **Sprites & Animations:** sprite renderer, sprite sheet pixel art và các clip hoạt ảnh cho Player, Slime, Goblin, Skeleton, Mage, Boss (đi, đánh, trúng đòn, chết…); Animator Controller có tham số và chuyển trạng thái; hiệu ứng VFX một lần và số sát thương bay lên.
-- **UI:** HUD hiển thị máu, máu ảo, mana, thanh kinh nghiệm, cấp độ, vàng, chìa khóa, kỷ lục, số lượng thuốc, thời gian hồi kỹ năng, thanh máu Boss, gợi ý tương tác và thông báo; menu chính, cài đặt, tạm dừng, túi đồ, bàn thờ nâng cấp, Game Over, Victory; bảng xếp hạng top 10 kèm ô đổi tên người chơi; bộ nút cảm ứng và `SafeAreaFitter`.
-- **Prefabs:** Prefab cho nhân vật, 5 loại quái, đạn (Arrow, Fireball), vật phẩm và rương, bẫy, tinh thể lưu, bàn thờ, cổng ra, VFX và UI. Quái được sinh ra bằng `Instantiate` từ Prefab; đạn và hiệu ứng được tái sử dụng qua pool.
+- **UI:** HUD hiển thị máu, máu ảo, mana, thanh kinh nghiệm, cấp độ, vàng, chìa khóa, kỷ lục, vũ khí đang chọn, số lượng thuốc, thời gian hồi kỹ năng, thanh máu Boss, gợi ý tương tác và thông báo; menu chính, cài đặt, tạm dừng, túi đồ, bàn thờ nâng cấp, Game Over, Victory; bảng xếp hạng top 10 kèm ô đổi tên người chơi; bộ nút cảm ứng và `SafeAreaFitter`.
+- **Prefabs:** Prefab cho nhân vật, 5 loại quái, đạn (Arrow, PlayerArrow, Fireball), vật phẩm và rương, bẫy, tinh thể lưu, bàn thờ, cổng ra, VFX và UI. Quái được sinh ra bằng `Instantiate` từ Prefab; đạn và hiệu ứng được tái sử dụng qua pool.
 - **Lưu trữ:** `PlayerPrefs` lưu cài đặt âm thanh và tên người chơi; `SaveData` kết hợp `JsonUtility` và file `save.json` trong `Application.persistentDataPath` để lưu/tải tiến trình chơi; `leaderboard.json` lưu top 10 thành tích (điểm, tên, cấp, vàng, thời gian, kết quả, ngày).
 
 ## Kiểm thử và công cụ Editor
@@ -320,20 +327,22 @@ Trong menu **Dungeon Adventure** của Unity Editor:
 | --- | --- | --- |
 | **Test → Unit tests and full playthrough** | Chạy toàn bộ unit test EditMode, sau đó một bot dùng gamepad ảo chơi từ menu tới khi thắng, mở bảng xếp hạng và kiểm tra kỷ lục/thứ hạng | `Logs/DungeonAdventure/playthrough.txt` và ảnh chụp từng mốc (`1-mainmenu.png`, `5-upgrade.png`, `7-boss.png`, `8-victory.png`, `9-leaderboard.png`…) |
 | **Test → Wall collisions** | Đẩy nhân vật vào mọi mặt tường và vật cản ở cả 3 màn, cho quái lao và bắn đạn vào tường | `Logs/DungeonAdventure/walls.txt` |
-| **Test → Touch controls** | Dùng ngón tay ảo chạm thử joystick và mọi nút cảm ứng ở tỉ lệ màn hình 20:9 | `Logs/DungeonAdventure/touch.txt` |
+| **Test → Touch controls** | Dùng ngón tay ảo chạm thử joystick và mọi nút cảm ứng ở tỉ lệ màn hình 20:9, kiểm tra bố cục ở 20:9 và 4:3 | `Logs/DungeonAdventure/touch.txt` |
+| **Test → Weapons and potions** | Dùng bàn phím ảo thử cung, kiếm, thuốc K/L, lưu game, chơi lại và hỏi trước khi ghi đè, chụp ảnh từng tình huống | `Logs/DungeonAdventure/weapons.txt`, ảnh `weapon-*.png`, `fix-*.png` |
 | **Test → Delete save file** | Xóa file lưu và bảng xếp hạng hiện tại | – |
 | **Build Windows**, **Build Android APK** | Xuất bản Windows / APK Android | `Logs/DungeonAdventure/build-*.txt` |
 | **Rebuild all content** | Dựng lại toàn bộ Prefab, dữ liệu, UI và Scene từ code | `Logs/DungeonAdventure/build-content.txt` |
+| **Rebuild player, HUD and main menu** | Chỉ dựng lại dữ liệu, nhân vật, giao diện và menu chính, không đụng tới ba màn hầm ngục | `Logs/DungeonAdventure/build-player.txt` |
 
-**58 unit test EditMode** (`Assets/_Project/Tests/EditMode`, chạy bằng Test Runner hoặc qua bot):
+**74 unit test EditMode** (`Assets/_Project/Tests/EditMode`, chạy bằng Test Runner hoặc qua bot):
 
 - `CombatTests`: công thức sát thương, chết một lần, hồi máu tối đa, máu ảo hấp thụ sát thương trước máu thật, nạp máu ảo khi mặc giáp, di chuyển 4 hướng.
-- `ProgressionTests`: kinh nghiệm lên cấp, chỉ số theo cấp, giới hạn cấp tối đa, giá nâng cấp, trang bị thay thế món cũ, tự mặc từ túi, xếp chồng túi đồ, chỉ số với Kiếm sắt + Giáp da (+24 tấn công, +4 phòng thủ, +40 máu tối đa, +30 máu ảo).
-- `SaveTests`: lưu rồi đọc lại giữ nguyên tiến trình, file hỏng bị từ chối an toàn, file không tồn tại trả về thất bại, bản lưu cũ không có `runId` vẫn đọc được, `runId` được giữ nguyên sau khi lưu/đọc.
+- `ProgressionTests`: kinh nghiệm lên cấp, chỉ số theo cấp, giới hạn cấp tối đa, giá nâng cấp, trang bị thay thế món cũ, tự mặc từ túi, xếp chồng túi đồ, chỉ số với Kiếm sắt + Giáp da (+24 tấn công, +4 phòng thủ, +40 máu tối đa, +30 máu ảo), cung và kiếm không cộng sát thương cho nhau.
+- `SaveTests`: lưu rồi đọc lại giữ nguyên tiến trình, file hỏng bị từ chối an toàn, file không tồn tại trả về thất bại, bản lưu cũ không có `runId` vẫn đọc được, `runId` được giữ nguyên sau khi lưu/đọc, bản lưu nhớ vũ khí đang chọn, chơi lại có ít nhất 50% máu.
 - `LeaderboardTests`: công thức điểm khi thắng/thua, giới hạn thưởng thời gian, đếm trang bị đang mặc, sắp xếp top 10, hòa điểm ưu tiên thắng/thời gian/ngày, ghi đè cùng `runId` chỉ khi tốt hơn, nhận diện kỷ lục mới, định dạng số/thời gian, đọc/ghi `leaderboard.json` và từ chối file hỏng/thiếu `entries`.
 - `EventChannelTests`: phát sự kiện, hủy đăng ký, không có listener không lỗi.
 - `PathfinderTests`: tìm đường vòng qua tường với đường đi ngắn nhất, ô bị chặn trả về thất bại.
-- `ProjectSetupTests`: Input Actions có binding bàn phím + gamepad, phím không trùng nhau và Chém xoáy dùng Q, tường có collider ở mọi ô, danh sách Scene build bắt đầu bằng `Bootstrap` và có đủ các Scene nội dung.
+- `ProjectSetupTests`: Input Actions có binding bàn phím + gamepad, phím không trùng nhau và đúng thiết kế (1, 2, K, L, Q), mũi tên của người chơi chỉ trúng quái và tường, ba màn còn liên kết đúng Prefab nhân vật, tường có collider ở mọi ô, danh sách Scene build bắt đầu bằng `Bootstrap` và có đủ các Scene nội dung.
 
 > Lưu ý: **Rebuild all content** ghi đè mọi chỉnh sửa tay trong Prefab, ScriptableObject và Scene do công cụ quản lý. Nếu sửa tay trong Unity, đừng chạy lại lệnh này trừ khi muốn dựng lại từ code.
 >
