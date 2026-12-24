@@ -60,7 +60,7 @@ namespace DungeonAdventure.InventorySystem
                     Drink(consumable, inventory);
                     break;
                 case EquipmentData equipment:
-                    Equip(equipment, inventory);
+                    Equip(equipment);
                     break;
                 default:
                     toastRequested.Raise("Vật phẩm này tự dùng khi cần");
@@ -84,14 +84,12 @@ namespace DungeonAdventure.InventorySystem
             sfxRequested.RaiseIfSet(potionClip);
         }
 
-        private void Equip(EquipmentData item, Inventory inventory)
+        private void Equip(EquipmentData item)
         {
             // Lấy món mới ra trước nên luôn còn chỗ để cất món cũ.
-            inventory.TryRemove(item);
-            EquipmentData previous = session.Profile.Equipment.Equip(item);
-            if (previous != null)
+            if (!session.Profile.EquipFromInventory(item))
             {
-                inventory.TryAdd(previous);
+                return;
             }
 
             sfxRequested.RaiseIfSet(equipClip);

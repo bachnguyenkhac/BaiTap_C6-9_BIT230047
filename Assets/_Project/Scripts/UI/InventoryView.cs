@@ -92,7 +92,7 @@ namespace DungeonAdventure.UI
         private void DrawDetails()
         {
             StatBlock stats = session.Stats;
-            statsLabel.text = $"Tấn công  {stats.Attack}\nPhòng thủ  {stats.Defense}\nMáu tối đa  {stats.MaxHealth}";
+            statsLabel.text = $"Tấn công  {stats.Attack}\nPhòng thủ  {stats.Defense}\nMáu tối đa  {stats.MaxHealth}\nMáu ảo  {stats.MaxShield}";
 
             ItemData item = selected != null ? selected.Item : null;
             nameLabel.text = item != null ? item.DisplayName : "Chọn một vật phẩm";

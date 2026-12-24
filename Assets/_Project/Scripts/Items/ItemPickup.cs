@@ -79,7 +79,15 @@ namespace DungeonAdventure.Items
             }
             else if (session.Profile.Inventory.TryAdd(item, count))
             {
-                toastRequested.Raise(count > 1 ? $"Nhặt {item.DisplayName} x{count}" : $"Nhặt {item.DisplayName}");
+                if (item is EquipmentData equipment && session.Profile.EquipFromInventory(equipment))
+                {
+                    toastRequested.Raise($"Đã trang bị {item.DisplayName}");
+                }
+                else
+                {
+                    toastRequested.Raise(count > 1 ? $"Nhặt {item.DisplayName} x{count}" : $"Nhặt {item.DisplayName}");
+                }
+
                 sfxRequested.RaiseIfSet(itemClip);
             }
             else

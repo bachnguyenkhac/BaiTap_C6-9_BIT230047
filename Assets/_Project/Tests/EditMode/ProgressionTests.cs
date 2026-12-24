@@ -1,4 +1,5 @@
 using DungeonAdventure.InventorySystem;
+using DungeonAdventure.Items;
 using DungeonAdventure.Player;
 using NUnit.Framework;
 
@@ -26,9 +27,26 @@ namespace DungeonAdventure.Tests
             profile.Equipment.Equip(TestData.Armor);
 
             StatBlock stats = ProgressionRules.CalculateStats(profile, Config);
-            Assert.AreEqual(140, stats.MaxHealth);
-            Assert.AreEqual(28, stats.Attack);
+            Assert.AreEqual(180, stats.MaxHealth, "Áo giáp da cộng thêm 40 máu tối đa.");
+            Assert.AreEqual(44, stats.Attack, "Kiếm sắt cộng mạnh 24 tấn công.");
             Assert.AreEqual(8, stats.Defense);
+            Assert.AreEqual(30, stats.MaxShield, "Giáp da tạo 30 máu ảo.");
+        }
+
+        [Test]
+        public void EquipFromInventory_SwapsOldItemBackIntoBag()
+        {
+            var profile = new PlayerProfile();
+            Assert.IsFalse(profile.EquipFromInventory(TestData.Sword), "Không có trong túi thì không mặc được.");
+
+            Assert.IsTrue(profile.Inventory.TryAdd(TestData.Sword));
+            Assert.IsTrue(profile.EquipFromInventory(TestData.Sword));
+            Assert.AreSame(TestData.Sword, profile.Equipment.Get(EquipmentSlotType.Weapon));
+            Assert.AreEqual(0, profile.Inventory.CountOf(TestData.Sword));
+
+            Assert.IsTrue(profile.Inventory.TryAdd(TestData.Sword));
+            Assert.IsTrue(profile.EquipFromInventory(TestData.Sword));
+            Assert.AreEqual(1, profile.Inventory.CountOf(TestData.Sword), "Món cũ ở cùng ô phải được cất lại vào túi.");
         }
 
         [Test]

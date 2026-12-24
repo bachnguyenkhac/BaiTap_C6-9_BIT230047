@@ -25,6 +25,10 @@ namespace DungeonAdventure.UI
         [Header("Chỉ số")]
         [SerializeField] private Image healthFill;
         [SerializeField] private TMP_Text healthLabel;
+        [Header("Máu ảo")]
+        [SerializeField] private GameObject shieldBar;
+        [SerializeField] private Image shieldFill;
+        [SerializeField] private TMP_Text shieldLabel;
         [SerializeField] private Image manaFill;
         [SerializeField] private TMP_Text manaLabel;
         [SerializeField] private Image experienceFill;
@@ -69,6 +73,11 @@ namespace DungeonAdventure.UI
         private void Awake()
         {
             bossBar.SetActive(false);
+            if (shieldBar != null)
+            {
+                shieldBar.SetActive(false);
+            }
+
             promptBox.SetActive(false);
             skillCooldownFill.fillAmount = 0f;
         }
@@ -102,6 +111,18 @@ namespace DungeonAdventure.UI
             StatBlock stats = session.Stats;
             healthFill.fillAmount = (float)profile.Health / stats.MaxHealth;
             healthLabel.text = $"{profile.Health}/{stats.MaxHealth}";
+
+            bool hasShield = stats.MaxShield > 0;
+            if (shieldBar != null)
+            {
+                shieldBar.SetActive(hasShield);
+                if (hasShield)
+                {
+                    shieldFill.fillAmount = Mathf.Clamp01((float)profile.Shield / stats.MaxShield);
+                    shieldLabel.text = $"Máu ảo {profile.Shield}/{stats.MaxShield}";
+                }
+            }
+
             manaFill.fillAmount = (float)profile.Mana / stats.MaxMana;
             manaLabel.text = $"{profile.Mana}/{stats.MaxMana}";
 

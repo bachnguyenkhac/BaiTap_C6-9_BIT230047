@@ -86,12 +86,15 @@ namespace DungeonAdventure.EditorTools
         private static GameObject BuildHud(Transform parent)
         {
             RectTransform hud = Stretch("HUD", parent);
-            Image health = Bar("HealthBar", hud, TopLeft, new Vector2(36f, -32f), new Vector2(430f, 46f), new Color32(0xD8, 0x43, 0x3B, 0xFF));
-            TMP_Text healthLabel = Text(Stretch("Label", health.transform.parent), "100/100", 28f, Color.white, TextAlignmentOptions.Center, true);
-            Image mana = Bar("ManaBar", hud, TopLeft, new Vector2(36f, -84f), new Vector2(340f, 36f), new Color32(0x3B, 0x7F, 0xD8, 0xFF));
-            TMP_Text manaLabel = Text(Stretch("Label", mana.transform.parent), "50/50", 23f, Color.white, TextAlignmentOptions.Center, true);
-            Image experience = Bar("ExperienceBar", hud, TopLeft, new Vector2(36f, -126f), new Vector2(340f, 18f), Gold);
-            TMP_Text level = Text(Rect("Level", hud, TopLeft, new Vector2(390f, -86f), new Vector2(160f, 58f)), "Cấp 1", 34f, Gold, TextAlignmentOptions.MidlineLeft, true);
+            Image health = Bar("HealthBar", hud, TopLeft, new Vector2(36f, -26f), new Vector2(430f, 42f), new Color32(0xD8, 0x43, 0x3B, 0xFF));
+            TMP_Text healthLabel = Text(Stretch("Label", health.transform.parent), "100/100", 26f, Color.white, TextAlignmentOptions.Center, true);
+            Image shield = Bar("ShieldBar", hud, TopLeft, new Vector2(36f, -72f), new Vector2(430f, 24f), new Color32(0x8B, 0x5C, 0xF6, 0xFF));
+            TMP_Text shieldLabel = Text(Stretch("Label", shield.transform.parent), "Máu ảo 30/30", 19f, Color.white, TextAlignmentOptions.Center, true);
+            GameObject shieldBar = shield.transform.parent.gameObject;
+            Image mana = Bar("ManaBar", hud, TopLeft, new Vector2(36f, -100f), new Vector2(340f, 32f), new Color32(0x3B, 0x7F, 0xD8, 0xFF));
+            TMP_Text manaLabel = Text(Stretch("Label", mana.transform.parent), "50/50", 21f, Color.white, TextAlignmentOptions.Center, true);
+            Image experience = Bar("ExperienceBar", hud, TopLeft, new Vector2(36f, -136f), new Vector2(340f, 16f), Gold);
+            TMP_Text level = Text(Rect("Level", hud, TopLeft, new Vector2(390f, -102f), new Vector2(160f, 52f)), "Cấp 1", 32f, Gold, TextAlignmentOptions.MidlineLeft, true);
 
             TMP_Text gold = Counter("Gold", hud, "Icon_Gold", new Vector2(-470f, -38f));
             TMP_Text key = Counter("Key", hud, "Icon_Key", new Vector2(-310f, -38f));
@@ -115,7 +118,8 @@ namespace DungeonAdventure.EditorTools
                 "healthPotion", DataBuilder.HealthPotion, "manaPotion", DataBuilder.ManaPotion, "keyItem", DataBuilder.Key,
                 "skillUsed", Event<FloatEventChannel>("SkillUsed"), "bossHealthChanged", Event<FloatEventChannel>("BossHealthChanged"),
                 "promptChanged", Event<StringEventChannel>("PromptChanged"),
-                "healthFill", health, "healthLabel", healthLabel, "manaFill", mana, "manaLabel", manaLabel, "experienceFill", experience,
+                "healthFill", health, "healthLabel", healthLabel, "shieldBar", shieldBar, "shieldFill", shield, "shieldLabel", shieldLabel,
+                "manaFill", mana, "manaLabel", manaLabel, "experienceFill", experience,
                 "levelLabel", level, "goldLabel", gold, "keyLabel", key, "healthPotionLabel", healthPotion, "manaPotionLabel", manaPotion,
                 "skillCooldownFill", cooldown, "bossBar", bossBar, "bossFill", bossFill, "promptBox", prompt.gameObject, "promptLabel", promptLabel);
             return hud.gameObject;
@@ -186,7 +190,7 @@ namespace DungeonAdventure.EditorTools
 
             TMP_Text title = Text(Rect("ItemName", window, TopLeft, new Vector2(740f, -330f), new Vector2(520f, 50f)), "", 38f, Gold, TextAlignmentOptions.MidlineLeft, true);
             TMP_Text description = Text(Rect("ItemDescription", window, TopLeft, new Vector2(740f, -384f), new Vector2(520f, 90f)), "", 30f, Parchment, TextAlignmentOptions.TopLeft);
-            TMP_Text stats = Text(Rect("Stats", window, TopLeft, new Vector2(740f, -490f), new Vector2(520f, 130f)), "", 30f, Parchment, TextAlignmentOptions.TopLeft);
+            TMP_Text stats = Text(Rect("Stats", window, TopLeft, new Vector2(740f, -478f), new Vector2(520f, 158f)), "", 28f, Parchment, TextAlignmentOptions.TopLeft);
             Button use = UiFactory.Button("UseButton", window, TopLeft, "Dùng", new Vector2(740f, -650f), new Vector2(250f, 84f));
             UiFactory.Button("CloseButton", window, TopLeft, "Đóng", new Vector2(1010f, -650f), new Vector2(250f, 84f)).Raises("ResumeRequested");
 

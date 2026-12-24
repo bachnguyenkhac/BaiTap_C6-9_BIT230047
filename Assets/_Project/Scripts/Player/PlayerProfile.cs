@@ -1,5 +1,6 @@
 using System;
 using DungeonAdventure.InventorySystem;
+using DungeonAdventure.Items;
 
 namespace DungeonAdventure.Player
 {
@@ -18,7 +19,8 @@ namespace DungeonAdventure.Player
     {
         public const int InventoryCapacity = 20;
 
-        private int health;
+        public int health;
+        private int shield;
         private int mana;
 
         public PlayerProfile()
@@ -53,6 +55,13 @@ namespace DungeonAdventure.Player
         {
             get => health;
             set => Set(ref health, value);
+        }
+
+        /// <summary>Máu ảo hiện tại (do trang bị cộng), hấp thụ sát thương trước khi trừ máu.</summary>
+        public int Shield
+        {
+            get => shield;
+            set => Set(ref shield, value);
         }
 
         public int Mana
@@ -93,6 +102,24 @@ namespace DungeonAdventure.Player
             }
 
             return gained;
+        }
+
+        /// <summary>Trang bị một món đang có trong túi; món cũ (nếu có) được cất lại vào túi.</summary>
+        /// <returns>False nếu trong túi không có món này.</returns>
+        public bool EquipFromInventory(EquipmentData item)
+        {
+            if (item == null || !Inventory.TryRemove(item))
+            {
+                return false;
+            }
+
+            EquipmentData previous = Equipment.Equip(item);
+            if (previous != null)
+            {
+                Inventory.TryAdd(previous);
+            }
+
+            return true;
         }
 
         public bool TryBuyUpgrade(UpgradeType type, PlayerConfig config)

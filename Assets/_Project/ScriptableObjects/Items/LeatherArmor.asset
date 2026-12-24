@@ -14,11 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: DungeonAdventure.Runtime::DungeonAdventure.Items.EquipmentData
   id: leather_armor
   displayName: "Gi\xE1p da"
-  description: "+4 ph\xF2ng th\u1EE7."
+  description: "+4 ph\xF2ng th\u1EE7, +40 m\xE1u t\u1ED1i \u0111a, +30 m\xE1u \u1EA3o."
   icon: {fileID: 21300000, guid: 52a54bf3e55f45442bed7de1a61bfa8e, type: 3}
   type: 2
   maxStack: 1
   slot: 1
   attackBonus: 0
   defenseBonus: 4
-  maxHealthBonus: 0
+  maxHealthBonus: 40
+  shieldBonus: 30

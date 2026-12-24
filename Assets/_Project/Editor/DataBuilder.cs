@@ -33,10 +33,10 @@ namespace DungeonAdventure.EditorTools
             Item(HealthPotion, "health_potion", "Thuốc hồi máu", "Hồi 40 máu.", "HealthPotion", ItemType.Consumable, 9, "healthRestored", 40);
             Item(ManaPotion, "mana_potion", "Thuốc hồi mana", "Hồi 25 mana.", "ManaPotion", ItemType.Consumable, 9, "manaRestored", 25);
             Item(Key, "key", "Chìa khóa", "Mở một cánh cửa khóa rồi biến mất.", "Key", ItemType.Key, 9);
-            Item(IronSword, "iron_sword", "Kiếm sắt", "+8 tấn công.", "IronSword", ItemType.Equipment, 1,
-                "slot", EquipmentSlotType.Weapon, "attackBonus", 8);
-            Item(LeatherArmor, "leather_armor", "Giáp da", "+4 phòng thủ.", "LeatherArmor", ItemType.Equipment, 1,
-                "slot", EquipmentSlotType.Armor, "defenseBonus", 4);
+            Item(IronSword, "iron_sword", "Kiếm sắt", "+24 tấn công.", "IronSword", ItemType.Equipment, 1,
+                "slot", EquipmentSlotType.Weapon, "attackBonus", 24);
+            Item(LeatherArmor, "leather_armor", "Giáp da", "+4 phòng thủ, +40 máu tối đa, +30 máu ảo.", "LeatherArmor", ItemType.Equipment, 1,
+                "slot", EquipmentSlotType.Armor, "defenseBonus", 4, "maxHealthBonus", 40, "shieldBonus", 30);
             Item(VitalityRing, "vitality_ring", "Nhẫn sinh lực", "+20 máu tối đa.", "VitalityRing", ItemType.Equipment, 1,
                 "slot", EquipmentSlotType.Accessory, "maxHealthBonus", 20);
 

@@ -7,14 +7,16 @@ namespace DungeonAdventure.Player
         public readonly int MaxMana;
         public readonly int Attack;
         public readonly int Defense;
+        public readonly int MaxShield;
         public readonly float MoveSpeed;
 
-        public StatBlock(int maxHealth, int maxMana, int attack, int defense, float moveSpeed)
+        public StatBlock(int maxHealth, int maxMana, int attack, int defense, int maxShield, float moveSpeed)
         {
             MaxHealth = maxHealth;
             MaxMana = maxMana;
             Attack = attack;
             Defense = defense;
+            MaxShield = maxShield;
             MoveSpeed = moveSpeed;
         }
     }

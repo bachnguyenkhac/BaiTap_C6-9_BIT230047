@@ -45,6 +45,7 @@ namespace DungeonAdventure.Items
             sfxRequested.RaiseIfSet(openClip);
 
             string names = string.Empty;
+            string equippedNames = string.Empty;
             foreach (Content content in contents)
             {
                 int amount = Mathf.Max(1, content.count);
@@ -56,9 +57,24 @@ namespace DungeonAdventure.Items
                     ItemPickup pickup = Instantiate(pickupPrefab, transform.position + Vector3.down, Quaternion.identity);
                     pickup.SetContent(content.item, amount, 0);
                 }
+                else if (content.item is EquipmentData equipment)
+                {
+                    // Nhặt được trang bị thì mặc ngay; món cũ cùng ô được cất lại vào túi.
+                    for (int i = 0; i < amount; i++)
+                    {
+                        if (session.Profile.EquipFromInventory(equipment))
+                        {
+                            equippedNames += (equippedNames.Length > 0 ? ", " : string.Empty) + equipment.DisplayName;
+                        }
+                    }
+                }
             }
 
             toastRequested.Raise($"Nhận: {names}");
+            if (equippedNames.Length > 0)
+            {
+                toastRequested.Raise($"Đã trang bị {equippedNames}");
+            }
         }
 
         private void SetOpen()

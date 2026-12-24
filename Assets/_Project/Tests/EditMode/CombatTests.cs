@@ -44,6 +44,40 @@ namespace DungeonAdventure.Tests
         }
 
         [Test]
+        public void Health_ShieldAbsorbsDamageBeforeHealth()
+        {
+            var health = new GameObject("test").AddComponent<Health>();
+            health.Initialize(100, 100, 0, 30, 30);
+
+            Assert.IsTrue(health.TakeDamage(new DamageInfo(12, Vector2.zero)));
+            Assert.AreEqual(18, health.Shield);
+            Assert.AreEqual(100, health.Current);
+
+            Assert.IsTrue(health.TakeDamage(new DamageInfo(25, Vector2.zero)));
+            Assert.AreEqual(0, health.Shield);
+            Assert.AreEqual(93, health.Current);
+
+            Assert.IsTrue(health.TakeDamage(new DamageInfo(10, Vector2.zero)));
+            Assert.AreEqual(83, health.Current);
+            Object.DestroyImmediate(health.gameObject);
+        }
+
+        [Test]
+        public void Health_ConfigureWithShield_FillsNewShield()
+        {
+            var health = new GameObject("test").AddComponent<Health>();
+            health.Initialize(100, 80, 2);
+            Assert.AreEqual(0, health.ShieldMax);
+
+            health.Configure(140, 6, 30);
+            Assert.AreEqual(140, health.Max);
+            Assert.AreEqual(120, health.Current);
+            Assert.AreEqual(30, health.ShieldMax);
+            Assert.AreEqual(30, health.Shield);
+            Object.DestroyImmediate(health.gameObject);
+        }
+
+        [Test]
         public void CardinalInput_NeverReturnsDiagonal()
         {
             Assert.AreEqual(Vector2.zero, CardinalInput.Resolve(new Vector2(0.1f, 0.1f), Vector2.down));

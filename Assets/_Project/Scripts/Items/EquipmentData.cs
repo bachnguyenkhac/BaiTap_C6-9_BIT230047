@@ -10,10 +10,13 @@ namespace DungeonAdventure.Items
         [SerializeField] private int attackBonus;
         [SerializeField] private int defenseBonus;
         [SerializeField] private int maxHealthBonus;
+        [Tooltip("Máu ảo: hấp thụ sát thương trước khi trừ máu thật.")]
+        [SerializeField] private int shieldBonus;
 
         public EquipmentSlotType Slot => slot;
         public int AttackBonus => attackBonus;
         public int DefenseBonus => defenseBonus;
         public int MaxHealthBonus => maxHealthBonus;
+        public int ShieldBonus => shieldBonus;
     }
 }

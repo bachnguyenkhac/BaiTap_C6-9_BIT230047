@@ -57,7 +57,8 @@ namespace DungeonAdventure.UI
             costLabel.text = $"Giá: {cost} vàng   Đang có: {gold} vàng";
 
             StatBlock stats = session.Stats;
-            statsLabel.text = $"Máu {stats.MaxHealth}   Tấn công {stats.Attack}   Phòng thủ {stats.Defense}";
+            statsLabel.text = $"Máu {stats.MaxHealth}   Tấn công {stats.Attack}   Phòng thủ {stats.Defense}" +
+                              (stats.MaxShield > 0 ? $"   Máu ảo {stats.MaxShield}" : string.Empty);
 
             bool affordable = gold >= cost;
             healthButton.interactable = affordable;

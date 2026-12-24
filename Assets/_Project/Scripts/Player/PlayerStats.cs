@@ -23,7 +23,9 @@ namespace DungeonAdventure.Player
             profile = session.Profile;
             Current = session.Stats;
             movement.Speed = Current.MoveSpeed;
-            health.Initialize(Current.MaxHealth, profile.Health, Current.Defense);
+            // Vào mỗi màn, thanh máu ảo của trang bị được nạp đầy.
+            health.Initialize(Current.MaxHealth, profile.Health, Current.Defense, Current.MaxShield, Current.MaxShield);
+            profile.Shield = health.Shield;
         }
 
         private void OnEnable()
@@ -42,12 +44,13 @@ namespace DungeonAdventure.Player
         {
             Current = session.Stats;
             movement.Speed = Current.MoveSpeed;
-            health.Configure(Current.MaxHealth, Current.Defense);
+            health.Configure(Current.MaxHealth, Current.Defense, Current.MaxShield);
         }
 
         private void StoreHealth()
         {
             profile.Health = health.Current;
+            profile.Shield = health.Shield;
         }
     }
 }
