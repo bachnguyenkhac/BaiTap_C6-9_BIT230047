@@ -7,12 +7,13 @@ namespace DungeonAdventure.Enemy
 {
     /// <summary>
     /// Bộ chiêu của Boss, cắm vào máy trạng thái chung qua IEnemyAttack.
-    /// Trên 50% máu: bổ rìu và lao. Từ 50% máu: nhanh hơn, thêm đạn tỏa tròn và gọi Slime một lần.
+    /// Trên 50% máu: bổ rìu, lao và thả đá. Từ 50% máu: nhanh hơn, thả đá nhiều hơn, thêm đạn tỏa tròn và gọi Slime một lần.
     /// </summary>
     public sealed class BossController : MonoBehaviour, IEnemyAttack
     {
         [SerializeField] private EnemyController enemy;
         [SerializeField] private MeleeHitbox hitbox;
+        [SerializeField] private RockfallAttack rockfall;
         [SerializeField] private ProjectilePool projectilePool;
         [SerializeField] private EnemyController minionPrefab;
         [SerializeField, Min(0.1f)] private float minionHealthMultiplier = 1.7f;
@@ -26,6 +27,8 @@ namespace DungeonAdventure.Enemy
         [SerializeField, Min(0.1f)] private float slamRadius = 1.7f;
         [SerializeField, Min(0.1f)] private float slamReach = 2.6f;
         [SerializeField, Min(1f)] private float chargeRange = 8f;
+        [Tooltip("Xa hơn tầm lao thì Boss chỉ thả đá.")]
+        [SerializeField, Min(1f)] private float rockfallRange = 11f;
         [SerializeField, Min(1f)] private float chargeSpeed = 11f;
         [SerializeField, Min(0.1f)] private float chargeSeconds = 0.55f;
         [SerializeField, Min(4)] private int radialProjectiles = 12;
@@ -90,7 +93,7 @@ namespace DungeonAdventure.Enemy
 
         public bool CanStart(float distance)
         {
-            return !IsBusy && !IsCoolingDown && distance <= chargeRange;
+            return !IsBusy && !IsCoolingDown && distance <= Mathf.Max(chargeRange, rockfallRange);
         }
 
         public void Begin(Vector2 target)
@@ -98,17 +101,12 @@ namespace DungeonAdventure.Enemy
             float distance = Vector2.Distance(enemy.Movement.Position, target);
             IsBusy = true;
 
-            if (IsEnraged && Random.value < 0.35f)
+            switch (BossMoves.Choose(distance, slamReach, chargeRange, IsEnraged, Random.value))
             {
-                StartCoroutine(RadialRoutine());
-            }
-            else if (distance <= slamReach)
-            {
-                StartCoroutine(SlamRoutine(target));
-            }
-            else
-            {
-                StartCoroutine(ChargeRoutine());
+                case BossMove.Rockfall: StartCoroutine(RockfallRoutine(target)); break;
+                case BossMove.Radial: StartCoroutine(RadialRoutine()); break;
+                case BossMove.Slam: StartCoroutine(SlamRoutine(target)); break;
+                default: StartCoroutine(ChargeRoutine()); break;
             }
         }
 
@@ -201,6 +199,18 @@ namespace DungeonAdventure.Enemy
             FinishAttack();
         }
 
+        private IEnumerator RockfallRoutine(Vector2 target)
+        {
+            enemy.Movement.Stop();
+            enemy.Movement.Face(target);
+            enemy.Animator.Restart(EnemyAnimator.Cast);
+            sfxRequested.RaiseIfSet(roarClip);
+            yield return rockfall.Cast(target + Vector2.up * 0.3f, attack * 2 / 3, enemy.Movement.Navigation);
+
+            yield return new WaitForSeconds(data.attackRecovery);
+            FinishAttack();
+        }
+
         private void FinishAttack()
         {
             readyAt = Time.time + Scaled(data.attackCooldown);
@@ -261,6 +271,7 @@ namespace DungeonAdventure.Enemy
         {
             circleWarning.enabled = false;
             lineWarning.enabled = false;
+            rockfall.Cancel();
         }
     }
 }

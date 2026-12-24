@@ -59,7 +59,7 @@ namespace DungeonAdventure.EditorTools
             EnemyStats("Goblin", "Goblin", 35, 8, 0, 3.5f, 6f, 0.9f, 1.1f, 0.3f, 2.4f, 15, 12, HealthPotion, 0.08f);
             EnemyStats("Skeleton", "Skeleton", 50, 10, 2, 2.2f, 5f, 1f, 1.3f, 0.4f, 0f, 20, 10, HealthPotion, 0.1f);
             EnemyStats("Mage", "Mage", 40, 12, 0, 2f, 7f, 5f, 2f, 0.5f, 3.5f, 25, 15, ManaPotion, 0.2f);
-            EnemyStats("Boss", "Chúa Ngục", 600, 25, 4, 2.5f, 12f, 1.6f, 1.1f, 0.5f, 0f, 200, 100, null, 0f);
+            EnemyStats("Boss", "Chúa Ngục", 900, 30, 4, 2.5f, 12f, 1.6f, 1.1f, 0.5f, 0f, 200, 100, null, 0f);
             Inspector.Set(Enemy("Boss"), "immuneToStagger", true, "attackRecovery", 0.55f, "patrolRadius", 1.5f);
         }
 

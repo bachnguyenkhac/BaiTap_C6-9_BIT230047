@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Boss
   m_EditorClassIdentifier: DungeonAdventure.Runtime::DungeonAdventure.Enemy.EnemyData
   displayName: "Ch\xFAa Ng\u1EE5c"
-  health: 600
-  attack: 25
+  health: 900
+  attack: 30
   defense: 4
   moveSpeed: 2.5
   detectionRange: 12

@@ -292,7 +292,21 @@ namespace DungeonAdventure.EditorTools
             line.drawMode = SpriteDrawMode.Sliced;
             line.size = new Vector2(6f, 1.8f);
 
-            Inspector.Set(go.AddComponent<BossController>(), "enemy", go.GetComponent<EnemyController>(), "hitbox", AddHitbox(go, PlayerMask),
+            MeleeHitbox hitbox = AddHitbox(go, PlayerMask);
+            var warnings = new SpriteRenderer[5];
+            var rocks = new SpriteRenderer[warnings.Length];
+            for (int i = 0; i < warnings.Length; i++)
+            {
+                warnings[i] = Renderer("RockWarning_" + i, go.transform, Sprite("VFX/WarnCircle"), -7);
+                rocks[i] = Renderer("Rock_" + i, go.transform, Sprite("VFX/Rock"), 50);
+                rocks[i].transform.localScale = Vector3.one * 1.5f;
+            }
+
+            var rockfall = go.AddComponent<RockfallAttack>();
+            Inspector.Set(rockfall, "hitbox", hitbox, "landEffect", DataBuilder.Effect("Puff"), "sfxRequested", SfxChannel,
+                "landClip", Sfx("Slam"), "warnings", warnings, "rocks", rocks);
+
+            Inspector.Set(go.AddComponent<BossController>(), "enemy", go.GetComponent<EnemyController>(), "hitbox", hitbox, "rockfall", rockfall,
                 "projectilePool", DataBuilder.Projectile("Fireball"), "minionPrefab", Prefab<EnemyController>("Enemies/Slime"),
                 "minionHealthMultiplier", SceneBuilder.MinionHealth, "minionAttackMultiplier", SceneBuilder.MinionAttack,
                 "circleWarning", circle, "lineWarning", line, "bossHealthChanged", Event<FloatEventChannel>("BossHealthChanged"),
