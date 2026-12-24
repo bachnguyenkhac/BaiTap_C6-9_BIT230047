@@ -16,8 +16,9 @@ namespace DungeonAdventure.UI
         [SerializeField] private ItemEventChannel itemUseRequested;
         [SerializeField] private InventorySlotView[] slots = new InventorySlotView[0];
 
-        [Header("Đang mặc: vũ khí, giáp, trang sức")]
+        [Header("Đang mặc: kiếm, cung, giáp, trang sức")]
         [SerializeField] private InventorySlotView weaponSlot;
+        [SerializeField] private InventorySlotView bowSlot;
         [SerializeField] private InventorySlotView armorSlot;
         [SerializeField] private InventorySlotView accessorySlot;
 
@@ -78,6 +79,7 @@ namespace DungeonAdventure.UI
             }
 
             weaponSlot.Show(profile.Equipment.Get(EquipmentSlotType.Weapon), 1);
+            bowSlot.Show(profile.Equipment.Get(EquipmentSlotType.Ranged), 1);
             armorSlot.Show(profile.Equipment.Get(EquipmentSlotType.Armor), 1);
             accessorySlot.Show(profile.Equipment.Get(EquipmentSlotType.Accessory), 1);
 
@@ -92,13 +94,13 @@ namespace DungeonAdventure.UI
         private void DrawDetails()
         {
             StatBlock stats = session.Stats;
-            statsLabel.text = $"Tấn công  {stats.Attack}\nPhòng thủ  {stats.Defense}\nMáu tối đa  {stats.MaxHealth}\nMáu ảo  {stats.MaxShield}";
+            statsLabel.text = $"Tấn công  {stats.Attack}     Cung  {stats.BowAttack}\nPhòng thủ  {stats.Defense}\nMáu tối đa  {stats.MaxHealth}\nMáu ảo  {stats.MaxShield}";
 
             ItemData item = selected != null ? selected.Item : null;
             nameLabel.text = item != null ? item.DisplayName : "Chọn một vật phẩm";
             descriptionLabel.text = item != null ? item.Description : string.Empty;
 
-            bool isWorn = selected == weaponSlot || selected == armorSlot || selected == accessorySlot;
+            bool isWorn = selected == weaponSlot || selected == bowSlot || selected == armorSlot || selected == accessorySlot;
             bool usable = item != null && !isWorn && item.Type != ItemType.Key;
             useButton.gameObject.SetActive(usable);
             useLabel.text = item is EquipmentData ? "Trang bị" : "Dùng";
@@ -112,6 +114,7 @@ namespace DungeonAdventure.UI
             }
 
             yield return weaponSlot;
+            yield return bowSlot;
             yield return armorSlot;
             yield return accessorySlot;
         }

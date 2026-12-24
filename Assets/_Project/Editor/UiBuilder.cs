@@ -78,7 +78,7 @@ namespace DungeonAdventure.EditorTools
             Button settings = UiFactory.Button("SettingsButton", root, Center, "Cài đặt", new Vector2(0f, -212f), size);
             UiFactory.Button("QuitButton", root, Center, "Thoát", new Vector2(0f, -320f), size).Raises("QuitRequested");
             Text(Rect("Hint", root, Bottom, new Vector2(0f, 36f), new Vector2(1700f, 50f)),
-                "WASD di chuyển   J đánh   Q chém xoáy   1, 2 uống thuốc   E tương tác   I túi đồ   Esc tạm dừng", 28f, new Color(0.94f, 0.9f, 0.82f, 0.75f)).gameObject.AddComponent<DesktopOnly>();
+                "WASD di chuyển   J đánh   1 kiếm   2 cung   Q chém xoáy   K máu   L mana   E tương tác   I túi đồ   Esc tạm dừng", 28f, new Color(0.94f, 0.9f, 0.82f, 0.75f)).gameObject.AddComponent<DesktopOnly>();
 
             GameObject settingsPanel = BuildSettings(root);
             settingsPanel.SetActive(false);
@@ -166,10 +166,12 @@ namespace DungeonAdventure.EditorTools
             IconButton("BagButton", hud, TopRight, "Icon_Bag", new Vector2(-136f, -28f), 88f).Raises("InventoryToggleRequested");
             IconButton("PauseButton", hud, TopRight, "Icon_Pause", new Vector2(-32f, -28f), 88f).Raises("PauseToggleRequested");
 
-            TMP_Text healthPotion = QuickSlot("HealthPotion", hud, "Icon_HealthPotion", "1", -110f, out _);
-            TMP_Text skill = QuickSlot("Skill", hud, "Icon_Spin", "Q", 0f, out Image cooldown);
+            GameObject swordSelection = WeaponSlot("WeaponMelee", hud, "Icon_WoodSword", "1", -235f, out Image swordIcon);
+            GameObject bowSelection = WeaponSlot("WeaponBow", hud, "Icon_WoodBow", "2", -125f, out _);
+            TMP_Text healthPotion = QuickSlot("HealthPotion", hud, "Icon_HealthPotion", "K", 15f, out _);
+            TMP_Text skill = QuickSlot("Skill", hud, "Icon_Spin", "Q", 125f, out Image cooldown);
             skill.gameObject.SetActive(false);
-            TMP_Text manaPotion = QuickSlot("ManaPotion", hud, "Icon_ManaPotion", "2", 110f, out _);
+            TMP_Text manaPotion = QuickSlot("ManaPotion", hud, "Icon_ManaPotion", "L", 235f, out _);
 
             Image bossFill = Bar("BossBar", hud, Top, new Vector2(0f, -120f), new Vector2(900f, 40f), new Color32(0xB0, 0x2E, 0x4A, 0xFF));
             GameObject bossBar = bossFill.transform.parent.gameObject;
@@ -187,6 +189,7 @@ namespace DungeonAdventure.EditorTools
                 "healthFill", health, "healthLabel", healthLabel, "shieldBar", shieldBar, "shieldFill", shield, "shieldLabel", shieldLabel,
                 "manaFill", mana, "manaLabel", manaLabel, "experienceFill", experience,
                 "levelLabel", level, "goldLabel", gold, "keyLabel", key, "healthPotionLabel", healthPotion, "manaPotionLabel", manaPotion,
+                "swordIcon", swordIcon, "defaultSword", swordIcon.sprite, "swordSelection", swordSelection, "bowSelection", bowSelection,
                 "skillCooldownFill", cooldown, "bossBar", bossBar, "bossFill", bossFill, "promptBox", prompt.gameObject, "promptLabel", promptLabel);
             return hud.gameObject;
         }
@@ -213,6 +216,22 @@ namespace DungeonAdventure.EditorTools
             return Text(Rect("Count", slot, new Vector2(1f, 0f), new Vector2(-10f, 4f), new Vector2(60f, 38f)), "0", 30f, Color.white, TextAlignmentOptions.BottomRight, true);
         }
 
+        /// <summary>Ô vũ khí giống ô nhanh nhưng không có số lượng, thêm khung vàng khi đang được chọn.</summary>
+        private static GameObject WeaponSlot(string name, Transform parent, string icon, string hotkey, float x, out Image iconImage)
+        {
+            TMP_Text count = QuickSlot(name, parent, icon, hotkey, x, out _);
+            count.gameObject.SetActive(false);
+            Transform slot = count.transform.parent;
+            iconImage = slot.Find("Icon").GetComponent<Image>();
+            RectTransform selection = Stretch("Selection", slot);
+            selection.SetAsFirstSibling();
+            // Chỉ viền vàng, giữ nền tối để số phím và hình vũ khí vẫn rõ.
+            UiFactory.Image(selection, "White", Gold);
+            UiFactory.Image(Stretch("Inside", selection, 7f), "White", new Color32(0x3A, 0x33, 0x4F, 0xFF));
+            selection.gameObject.SetActive(false);
+            return selection.gameObject;
+        }
+
         private static GameObject BuildTouch(Transform parent)
         {
             RectTransform root = Stretch("TouchControls", parent);
@@ -227,11 +246,15 @@ namespace DungeonAdventure.EditorTools
             stick.controlPath = "<Gamepad>/leftStick";
             stick.movementRange = 90f;
 
-            TouchButton("Attack", root, "Icon_IronSword", new Vector2(-60f, 60f), 210f, "<Gamepad>/buttonWest");
+            GameObject attack = TouchButton("Attack", root, "Icon_IronSword", new Vector2(-60f, 60f), 210f, "<Gamepad>/buttonWest");
+            Inspector.Set(attack.transform.Find("Icon").gameObject.AddComponent<SelectedWeaponIcon>(), "session", DataBuilder.Session, "defaultSword", Sprite("UI/Icon_WoodSword"));
+            TouchButton("SelectMelee", root, "Icon_IronSword", new Vector2(-190f, 445f), 110f, "<Gamepad>/dpad/left");
+            TouchButton("SelectBow", root, "Icon_WoodBow", new Vector2(-60f, 445f), 110f, "<Gamepad>/dpad/right");
             TouchButton("Skill", root, "Icon_Spin", new Vector2(-290f, 60f), 150f, "<Gamepad>/buttonNorth");
             TouchButton("HealthPotion", root, "Icon_HealthPotion", new Vector2(-250f, 235f), 130f, "<Gamepad>/leftShoulder");
             TouchButton("ManaPotion", root, "Icon_ManaPotion", new Vector2(-90f, 295f), 130f, "<Gamepad>/rightShoulder");
-            GameObject interact = TouchButton("Interact", root, "Icon_Interact", new Vector2(-470f, 60f), 150f, "<Gamepad>/buttonSouth");
+            // Đặt cao hơn hàng ô nhanh của HUD để không đè lên trên màn hình 4:3.
+            GameObject interact = TouchButton("Interact", root, "Icon_Interact", new Vector2(-470f, 235f), 150f, "<Gamepad>/buttonSouth");
 
             Inspector.Set(root.gameObject.AddComponent<TouchControls>(), "promptChanged", Event<StringEventChannel>("PromptChanged"), "interactButton", interact, "joystickKnob", knob);
             return root.gameObject;
@@ -246,12 +269,12 @@ namespace DungeonAdventure.EditorTools
                 slots[i] = Slot("Slot" + i, window, new Vector2(60f + i % 5 * 124f, -150f - i / 5 * 124f));
             }
 
-            string[] names = { "Vũ khí", "Giáp", "Trang sức" };
-            var worn = new InventorySlotView[3];
-            for (int i = 0; i < 3; i++)
+            string[] names = { "Kiếm", "Cung", "Giáp", "Trang sức" };
+            var worn = new InventorySlotView[names.Length];
+            for (int i = 0; i < worn.Length; i++)
             {
-                worn[i] = Slot("Worn" + i, window, new Vector2(760f + i * 170f, -150f));
-                Text(Rect("WornLabel" + i, window, TopLeft, new Vector2(725f + i * 170f, -268f), new Vector2(184f, 40f)), names[i], 28f, Parchment);
+                worn[i] = Slot("Worn" + i, window, new Vector2(744f + i * 130f, -150f));
+                Text(Rect("WornLabel" + i, window, TopLeft, new Vector2(735f + i * 130f, -268f), new Vector2(130f, 40f)), names[i], 26f, Parchment);
             }
 
             TMP_Text title = Text(Rect("ItemName", window, TopLeft, new Vector2(740f, -330f), new Vector2(520f, 50f)), "", 38f, Gold, TextAlignmentOptions.MidlineLeft, true);
@@ -261,7 +284,7 @@ namespace DungeonAdventure.EditorTools
             UiFactory.Button("CloseButton", window, TopLeft, "Đóng", new Vector2(1010f, -650f), new Vector2(250f, 84f)).Raises("ResumeRequested");
 
             Inspector.Set(root.AddComponent<InventoryView>(), "session", DataBuilder.Session, "itemUseRequested", Event<ItemEventChannel>("ItemUseRequested"),
-                "slots", slots, "weaponSlot", worn[0], "armorSlot", worn[1], "accessorySlot", worn[2], "nameLabel", title,
+                "slots", slots, "weaponSlot", worn[0], "bowSlot", worn[1], "armorSlot", worn[2], "accessorySlot", worn[3], "nameLabel", title,
                 "descriptionLabel", description, "statsLabel", stats, "useButton", use, "useLabel", use.GetComponentInChildren<TMP_Text>());
             return root;
         }

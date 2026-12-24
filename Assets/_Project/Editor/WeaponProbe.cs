@@ -5,9 +5,11 @@ using System.Linq;
 using DungeonAdventure.Combat;
 using DungeonAdventure.Core;
 using DungeonAdventure.Enemy;
+using DungeonAdventure.Items;
 using DungeonAdventure.Managers;
 using DungeonAdventure.Player;
 using DungeonAdventure.SaveSystem;
+using DungeonAdventure.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -135,7 +137,7 @@ namespace DungeonAdventure.EditorTools
 
             // Đợi thông báo tên tầng biến mất để không che ảnh.
             yield return 2.5d;
-            foreach (Func<IEnumerable<double>> part in new Func<IEnumerable<double>>[] { FourDirections, Damage, Walls, SwitchingMidShot, DeathMidShot })
+            foreach (Func<IEnumerable<double>> part in new Func<IEnumerable<double>>[] { FourDirections, Damage, Walls, SwitchingMidShot, HudAndPotions, DeathMidShot })
             {
                 foreach (double wait in part())
                 {
@@ -296,6 +298,68 @@ namespace DungeonAdventure.EditorTools
             yield return 0.8d;
         }
 
+        private static IEnumerable<double> HudAndPotions()
+        {
+            Time.timeScale = 1f;
+            foreach (double wait in Tap(Key.Digit1)) yield return wait;
+            yield return 0.2d;
+            Check(IsMarked("WeaponMelee") && !IsMarked("WeaponBow"), "HUD: phím 1 chỉ đánh dấu ô kiếm");
+            Shot("weapon-6-hud-sword");
+            yield return 0.3d;
+            foreach (double wait in Tap(Key.Digit2)) yield return wait;
+            yield return 0.2d;
+            Check(!IsMarked("WeaponMelee") && IsMarked("WeaponBow"), "HUD: phím 2 chỉ đánh dấu ô cung");
+            Shot("weapon-6-hud-bow");
+            yield return 0.3d;
+
+            Session.Profile.Inventory.TryAdd(DataBuilder.HealthPotion, 3);
+            Session.Profile.Inventory.TryAdd(DataBuilder.ManaPotion, 3);
+            string full = Loadout();
+            foreach (double wait in Tap(Key.K)) yield return wait;
+            foreach (double wait in Tap(Key.L)) yield return wait;
+            yield return 0.2d;
+            Check(Loadout() == full, $"K, L khi đã đầy không mất thuốc: {full} thành {Loadout()}");
+
+            var health = Player.GetComponent<Health>();
+            health.TakeDamage(new DamageInfo(62, Player.transform.position));
+            Player.GetComponent<PlayerMana>().TrySpend(30);
+            yield return 1.2d;
+            int healthBefore = health.Current;
+            int manaBefore = Session.Profile.Mana;
+            foreach (double wait in Tap(Key.K)) yield return wait;
+            yield return 0.2d;
+            Check(health.Current == healthBefore + 40 && Potions(DataBuilder.HealthPotion) == 2 && Session.Profile.Mana == manaBefore,
+                $"K hồi máu: {healthBefore} lên {health.Current}, còn {Potions(DataBuilder.HealthPotion)} bình");
+            foreach (double wait in Tap(Key.L)) yield return wait;
+            yield return 0.2d;
+            Check(Session.Profile.Mana == manaBefore + 25 && Potions(DataBuilder.ManaPotion) == 2,
+                $"L hồi mana: {manaBefore} lên {Session.Profile.Mana}, còn {Potions(DataBuilder.ManaPotion)} bình");
+
+            // Máu và mana vẫn chưa đầy, nên nếu phím lọt qua bảng thì chắc chắn sẽ thấy khác.
+            foreach ((string open, GameState state, string name) in new[] { ("BagButton", GameState.Inventory, "túi đồ"), ("PauseButton", GameState.Paused, "tạm dừng") })
+            {
+                string before = Loadout();
+                Click(open);
+                yield return 0.3d;
+                foreach (Key key in new[] { Key.Digit1, Key.K, Key.L, Key.J })
+                {
+                    foreach (double wait in Tap(key)) yield return wait;
+                }
+
+                yield return 0.2d;
+                Check(State == state && Loadout() == before, $"đang mở {name} thì 1, K, L không có tác dụng: {before} thành {Loadout()}");
+                if (state == GameState.Inventory)
+                {
+                    Shot("weapon-7-bag");
+                    yield return 0.3d;
+                }
+
+                ProjectAssets.Event<GameEventChannel>("ResumeRequested").Raise();
+                yield return 0.5d;
+                Check(State == GameState.Playing && Loadout() == before, $"đóng {name} xong vẫn giữ nguyên");
+            }
+        }
+
         private static IEnumerable<double> DeathMidShot()
         {
             Time.timeScale = SlowMotion;
@@ -322,6 +386,18 @@ namespace DungeonAdventure.EditorTools
             EditorReport.Line(Report, (passed ? "PASS " : "FAILED ") + what);
             failures += passed ? 0 : 1;
         }
+
+        /// <summary>Ô vũ khí trên HUD có đang được đánh dấu là đang chọn không.</summary>
+        private static bool IsMarked(string slot)
+        {
+            Transform mark = One<HudView>().transform.Find(slot + "/Selection");
+            return mark != null && mark.gameObject.activeInHierarchy;
+        }
+
+        private static int Potions(ItemData potion) => Session.Profile.Inventory.CountOf(potion);
+
+        private static string Loadout() =>
+            $"{Session.Profile.SelectedWeapon}, {Potions(DataBuilder.HealthPotion)} máu, {Potions(DataBuilder.ManaPotion)} mana";
 
         private static void Hold(params Key[] keys) => InputSystem.QueueStateEvent(keyboard, new KeyboardState(keys));
 

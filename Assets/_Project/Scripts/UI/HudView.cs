@@ -41,6 +41,11 @@ namespace DungeonAdventure.UI
         [SerializeField] private TMP_Text highscoreLabel;
 
         [Header("Ô nhanh")]
+        [SerializeField] private Image swordIcon;
+        [Tooltip("Hình kiếm khi chưa nhặt được thanh kiếm nào.")]
+        [SerializeField] private Sprite defaultSword;
+        [SerializeField] private GameObject swordSelection;
+        [SerializeField] private GameObject bowSelection;
         [SerializeField] private TMP_Text healthPotionLabel;
         [SerializeField] private TMP_Text manaPotionLabel;
         [SerializeField] private Image skillCooldownFill;
@@ -142,6 +147,11 @@ namespace DungeonAdventure.UI
             keyLabel.text = profile.Inventory.CountOf(keyItem).ToString();
             healthPotionLabel.text = profile.Inventory.CountOf(healthPotion).ToString();
             manaPotionLabel.text = profile.Inventory.CountOf(manaPotion).ToString();
+
+            EquipmentData sword = profile.Equipment.Get(EquipmentSlotType.Weapon);
+            swordIcon.sprite = sword != null ? sword.Icon : defaultSword;
+            swordSelection.SetActive(profile.SelectedWeapon == WeaponSlot.Melee);
+            bowSelection.SetActive(profile.SelectedWeapon == WeaponSlot.Bow);
         }
 
         private void StartCooldown(float seconds)

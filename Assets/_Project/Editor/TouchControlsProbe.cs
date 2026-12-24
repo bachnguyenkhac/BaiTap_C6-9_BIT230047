@@ -37,6 +37,7 @@ namespace DungeonAdventure.EditorTools
         private static double resumeAt;
         private static double startedAt;
         private static int attacks;
+        private static int shots;
         private static string playerView;
         private static int failures;
         private static InputSettings.EditorInputBehaviorInPlayMode oldEditorBehavior;
@@ -96,6 +97,7 @@ namespace DungeonAdventure.EditorTools
             EditorApplication.update -= Tick;
             InputSystem.onAfterUpdate -= RecordPlayerView;
             DataBuilder.Input.AttackPressed -= CountAttack;
+            ProjectAssets.Event<AudioClipEventChannel>("SfxRequested").Raised -= CountSound;
             if (screen != null)
             {
                 InputSystem.RemoveDevice(screen);
@@ -126,6 +128,31 @@ namespace DungeonAdventure.EditorTools
         }
 
         private static void CountAttack() => attacks++;
+
+        private static void CountSound(AudioClip clip) => shots += clip.name == "Shoot" ? 1 : 0;
+
+        /// <summary>Nút tương tác không được đè ô nào của HUD, hai nút chọn vũ khí không được đè nút nào khác.</summary>
+        private static void CheckLayout(string aspect)
+        {
+            Transform touch = One<TouchControls>().transform;
+            Transform hud = One<HudView>().transform;
+            Transform[] slots = new[] { "WeaponMelee", "WeaponBow", "HealthPotion", "Skill", "ManaPotion", "Prompt" }.Select(name => hud.Find(name)).ToArray();
+            Transform[] buttons = touch.Cast<Transform>().ToArray();
+            Transform[] weapons = buttons.Where(button => button.name.StartsWith("Select")).ToArray();
+            bool complete = weapons.Length == 2 && slots.All(slot => slot != null);
+            string[] clashes = !complete ? new string[0] : slots.Select(slot => (first: touch.Find("Interact"), second: slot))
+                .Concat(weapons.SelectMany(weapon => buttons.Concat(slots).Where(other => other != weapon).Select(other => (first: weapon, second: other))))
+                .Where(pair => ScreenRect(pair.first).Overlaps(ScreenRect(pair.second)))
+                .Select(pair => pair.first.name + " đè " + pair.second.name).ToArray();
+            Check(complete && clashes.Length == 0, $"bố cục {aspect}: đủ nút và không đè nhau {string.Join(", ", clashes)}");
+        }
+
+        private static Rect ScreenRect(Transform target)
+        {
+            var corners = new Vector3[4];
+            ((RectTransform)target).GetWorldCorners(corners);
+            return new Rect(corners[0], corners[2] - corners[0]);
+        }
 
         private static IEnumerator<double> Scenario()
         {
@@ -185,6 +212,7 @@ namespace DungeonAdventure.EditorTools
             PlayerCharacter player = One<PlayerCharacter>();
             InputReader input = DataBuilder.Input;
             input.AttackPressed += CountAttack;
+            ProjectAssets.Event<AudioClipEventChannel>("SfxRequested").Raised += CountSound;
             var knob = (RectTransform)Named("Knob");
             Vector2 center = ScreenPoint(knob);
             float reach = 80f * knob.lossyScale.x;
@@ -202,7 +230,7 @@ namespace DungeonAdventure.EditorTools
                 yield return 0.2d;
                 Vector2 travel = stopped - before;
                 bool still = Vector2.Distance(stopped, player.transform.position) < 0.01f;
-                Check(Vector2.Dot(travel, direction) > 0.5f && still && KnobCentered(knob), $"joystick hướng {direction}: đi {travel}, thả tay thì dừng");
+                Check(Vector2.Dot(travel, direction) > 0.5f && still && KnobCentered(knob), $"joystick hướng {direction}: đi {travel}, thả tay thì dừng (trôi {Vector2.Distance(stopped, player.transform.position):0.000}, núm {knob.anchoredPosition}, {playerView})");
             }
 
             // Hai ngón cùng lúc: tay trái giữ joystick, tay phải đánh. Lặp nhiều lần vì lỗi kẹt joystick chỉ thỉnh thoảng mới gặp.
@@ -301,6 +329,34 @@ namespace DungeonAdventure.EditorTools
 
             Check(profile.Mana > manaBefore, $"nút bình mana, {manaBefore} lên {profile.Mana}");
 
+            CheckLayout("20:9");
+            foreach (double wait in Tap("SelectBow"))
+            {
+                yield return wait;
+            }
+
+            shots = 0;
+            foreach (double wait in Tap("Attack"))
+            {
+                yield return wait;
+            }
+
+            Check(profile.SelectedWeapon == WeaponSlot.Bow && shots == 1, $"chạm nút cung rồi nút đánh: bắn {shots} mũi tên");
+            ScreenCapture.CaptureScreenshot(Path.Combine(EditorReport.FolderPath, "touch-6-bow.png"));
+            yield return 0.8d;
+            foreach (double wait in Tap("SelectMelee"))
+            {
+                yield return wait;
+            }
+
+            foreach (double wait in Tap("Attack"))
+            {
+                yield return wait;
+            }
+
+            Check(profile.SelectedWeapon == WeaponSlot.Melee && shots == 1, "chạm nút kiếm rồi nút đánh: chém, không bắn thêm");
+            yield return 0.5d;
+
             Check(Named("Interact") == null, "nút tương tác ẩn khi không có gì ở gần");
             Chest chest = UnityEngine.Object.FindObjectsByType<Chest>().First(item => item.CanInteract);
             Teleport(player, chest);
@@ -332,6 +388,7 @@ namespace DungeonAdventure.EditorTools
             PlayModeWindow.SetCustomRenderingResolution(1600, 1200, "May tinh bang 4:3");
             yield return 1d;
             ScreenCapture.CaptureScreenshot(Path.Combine(EditorReport.FolderPath, "touch-5-tablet.png"));
+            CheckLayout("4:3");
             yield return 0.5d;
         }
 
