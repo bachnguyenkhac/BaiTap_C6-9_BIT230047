@@ -25,9 +25,6 @@ namespace DungeonAdventure.Enemy
 
         private readonly List<Vector2> points = new List<Vector2>();
 
-        /// <summary>Đang có vòng cảnh báo trên sàn.</summary>
-        public bool IsActive => warnings.Length > 0 && warnings[0].enabled;
-
         private void Awake()
         {
             Cancel();

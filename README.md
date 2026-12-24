@@ -345,7 +345,7 @@ Trong menu **Dungeon Adventure** của Unity Editor:
 | **Rebuild player, HUD and main menu** | Chỉ dựng lại dữ liệu, nhân vật, giao diện và menu chính, không đụng tới ba màn hầm ngục | `Logs/DungeonAdventure/build-player.txt` |
 | **Rebuild boss and floors 2-3** | Dựng lại dữ liệu, Boss, Tầng 2 và Tầng 3 sau khi chỉnh độ khó | `Logs/DungeonAdventure/build-floors.txt` |
 
-**97 unit test EditMode** (`Assets/_Project/Tests/EditMode`, chạy bằng Test Runner hoặc qua bot):
+**98 unit test EditMode** (`Assets/_Project/Tests/EditMode`, chạy bằng Test Runner hoặc qua bot):
 
 - `CombatTests`: công thức sát thương, chết một lần, hồi máu tối đa, máu ảo hấp thụ sát thương trước máu thật, nạp máu ảo khi mặc giáp, di chuyển 4 hướng.
 - `ProgressionTests`: kinh nghiệm lên cấp, chỉ số theo cấp, giới hạn cấp tối đa, giá nâng cấp, trang bị thay thế món cũ, tự mặc từ túi, xếp chồng túi đồ, chỉ số với Kiếm sắt + Giáp da (+12 tấn công, +2 phòng thủ, +40 máu tối đa, +30 máu ảo), cung và kiếm không cộng sát thương cho nhau, Cung thép yếu hơn kiếm và thay Cung gỗ đúng cách.

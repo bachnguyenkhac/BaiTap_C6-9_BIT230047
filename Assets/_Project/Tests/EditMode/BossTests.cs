@@ -3,6 +3,7 @@ using System.Linq;
 using DungeonAdventure.Core;
 using DungeonAdventure.Enemy;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -43,6 +44,17 @@ namespace DungeonAdventure.Tests
         }
 
         [Test]
+        public void SummonedSlimes_UseBossFloorStrength()
+        {
+            var boss = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Enemies/Boss.prefab");
+            var controller = new SerializedObject(boss.GetComponent<BossController>());
+            Assert.AreEqual(1.7f, controller.FindProperty("minionHealthMultiplier").floatValue);
+            Assert.AreEqual(2f, controller.FindProperty("minionAttackMultiplier").floatValue);
+            Assert.AreEqual(SlamReach, controller.FindProperty("slamReach").floatValue, "Test chọn chiêu phải dùng đúng tầm của Boss thật.");
+            Assert.AreEqual(ChargeRange, controller.FindProperty("chargeRange").floatValue);
+        }
+
+        [Test]
         public void Rockfall_InOpenRoom_HasFiveRocks_FirstOnPlayer()
         {
             var rocks = new List<Vector2>();
@@ -67,7 +79,7 @@ namespace DungeonAdventure.Tests
         public void Rockfall_AlwaysLeavesAnEscape_EverywhereOnBossFloor()
         {
             const float bodyRadius = 0.3f;
-            const float reachable = 3f;
+            const float reachable = 2.4f;
             Scene scene = EditorSceneManager.OpenScene($"Assets/_Project/Scenes/{SceneNames.DungeonBoss}.unity", OpenSceneMode.Additive);
             try
             {

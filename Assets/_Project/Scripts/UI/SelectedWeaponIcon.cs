@@ -6,13 +6,21 @@ using UnityEngine.UI;
 
 namespace DungeonAdventure.UI
 {
-    /// <summary>Đổi hình trên nút đánh cảm ứng theo vũ khí đang chọn.</summary>
+    /// <summary>Vẽ đúng vũ khí đang mặc lên nút cảm ứng: nút đánh theo vũ khí đang chọn, nút chọn theo ô của nó.</summary>
     [RequireComponent(typeof(Image))]
     public sealed class SelectedWeaponIcon : MonoBehaviour
     {
+        public enum Source
+        {
+            Selected,
+            Melee,
+            Bow
+        }
+
         [SerializeField] private GameSession session;
         [Tooltip("Hình kiếm khi chưa nhặt được thanh kiếm nào.")]
         [SerializeField] private Sprite defaultSword;
+        [SerializeField] private Source source;
 
         private Image image;
         private PlayerProfile profile;
@@ -36,7 +44,7 @@ namespace DungeonAdventure.UI
 
         private void Redraw()
         {
-            bool isBow = profile.SelectedWeapon == WeaponSlot.Bow;
+            bool isBow = source == Source.Bow || (source == Source.Selected && profile.SelectedWeapon == WeaponSlot.Bow);
             EquipmentData weapon = profile.Equipment.Get(isBow ? EquipmentSlotType.Ranged : EquipmentSlotType.Weapon);
             image.sprite = weapon != null ? weapon.Icon : defaultSword;
         }

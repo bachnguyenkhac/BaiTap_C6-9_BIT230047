@@ -360,6 +360,17 @@ namespace DungeonAdventure.EditorTools
             }
 
             Check(profile.SelectedWeapon == WeaponSlot.Melee && shots == 1, "chạm nút kiếm rồi nút đánh: chém, không bắn thêm");
+
+            CheckWeaponButtons(profile, "đồ ban đầu");
+            foreach (EquipmentData item in new[] { DataBuilder.SteelBow, DataBuilder.IronSword })
+            {
+                profile.Inventory.TryAdd(item);
+                profile.EquipFromInventory(item);
+            }
+
+            yield return 0.2d;
+            CheckWeaponButtons(profile, "Cung thép và Kiếm sắt");
+            ScreenCapture.CaptureScreenshot(Path.Combine(EditorReport.FolderPath, "touch-7-steel.png"));
             yield return 0.5d;
 
             Check(Named("Interact") == null, "nút tương tác ẩn khi không có gì ở gần");
@@ -400,6 +411,16 @@ namespace DungeonAdventure.EditorTools
         private static GameState State => One<GameManager>() is GameManager manager ? manager.State : GameState.Booting;
 
         private static T One<T>() where T : Component => UnityEngine.Object.FindObjectsByType<T>().FirstOrDefault();
+
+        /// <summary>Hai nút chọn vũ khí phải vẽ đúng món đang mặc.</summary>
+        private static void CheckWeaponButtons(PlayerProfile profile, string when)
+        {
+            EquipmentData sword = profile.Equipment.Get(EquipmentSlotType.Weapon);
+            Sprite melee = Named("SelectMelee").transform.Find("Icon").GetComponent<Image>().sprite;
+            Sprite bow = Named("SelectBow").transform.Find("Icon").GetComponent<Image>().sprite;
+            Check(melee.name == (sword != null ? sword.Icon.name : "Icon_WoodSword") && bow == profile.Equipment.Get(EquipmentSlotType.Ranged).Icon,
+                $"nút chọn vũ khí đúng hình ({when}): {melee.name}, {bow.name}");
+        }
 
         private static void Check(bool passed, string what)
         {

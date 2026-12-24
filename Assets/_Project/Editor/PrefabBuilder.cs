@@ -287,6 +287,9 @@ namespace DungeonAdventure.EditorTools
                 out EnemyMovement _, out EnemyAnimator _, out EnemySensor _);
             AddLight(go, new Color(1f, 0.4f, 0.25f), 0.7f, 4.5f);
 
+            // Nặng hẳn hơn quái thường để không bị xô lệch khỏi vòng cảnh báo giữa lúc ra chiêu.
+            go.GetComponent<Rigidbody2D>().mass = 500f;
+
             SpriteRenderer circle = Renderer("CircleWarning", go.transform, Sprite("VFX/WarnCircle"), -7);
             SpriteRenderer line = Renderer("LineWarning", go.transform, Sprite("VFX/WarnRect"), -7);
             line.drawMode = SpriteDrawMode.Sliced;

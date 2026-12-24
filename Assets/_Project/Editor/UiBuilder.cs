@@ -261,9 +261,11 @@ namespace DungeonAdventure.EditorTools
             stick.movementRange = 90f;
 
             GameObject attack = TouchButton("Attack", root, "Icon_IronSword", new Vector2(-60f, 60f), 210f, "<Gamepad>/buttonWest");
-            Inspector.Set(attack.transform.Find("Icon").gameObject.AddComponent<SelectedWeaponIcon>(), "session", DataBuilder.Session, "defaultSword", Sprite("UI/Icon_WoodSword"));
-            TouchButton("SelectMelee", root, "Icon_IronSword", new Vector2(-190f, 445f), 110f, "<Gamepad>/dpad/left");
-            TouchButton("SelectBow", root, "Icon_WoodBow", new Vector2(-60f, 445f), 110f, "<Gamepad>/dpad/right");
+            GameObject melee = TouchButton("SelectMelee", root, "Icon_IronSword", new Vector2(-190f, 445f), 110f, "<Gamepad>/dpad/left");
+            GameObject bow = TouchButton("SelectBow", root, "Icon_WoodBow", new Vector2(-60f, 445f), 110f, "<Gamepad>/dpad/right");
+            ShowWeapon(attack, SelectedWeaponIcon.Source.Selected);
+            ShowWeapon(melee, SelectedWeaponIcon.Source.Melee);
+            ShowWeapon(bow, SelectedWeaponIcon.Source.Bow);
             TouchButton("Skill", root, "Icon_Spin", new Vector2(-290f, 60f), 150f, "<Gamepad>/buttonNorth");
             TouchButton("HealthPotion", root, "Icon_HealthPotion", new Vector2(-250f, 235f), 130f, "<Gamepad>/leftShoulder");
             TouchButton("ManaPotion", root, "Icon_ManaPotion", new Vector2(-90f, 295f), 130f, "<Gamepad>/rightShoulder");
@@ -272,6 +274,13 @@ namespace DungeonAdventure.EditorTools
 
             Inspector.Set(root.gameObject.AddComponent<TouchControls>(), "promptChanged", Event<StringEventChannel>("PromptChanged"), "interactButton", interact, "joystickKnob", knob);
             return root.gameObject;
+        }
+
+        /// <summary>Để hình trên nút tự đổi theo vũ khí đang mặc.</summary>
+        private static void ShowWeapon(GameObject button, SelectedWeaponIcon.Source source)
+        {
+            Inspector.Set(button.transform.Find("Icon").gameObject.AddComponent<SelectedWeaponIcon>(), "session", DataBuilder.Session,
+                "defaultSword", Sprite("UI/Icon_WoodSword"), "source", source);
         }
 
         private static GameObject BuildInventory(Transform parent)

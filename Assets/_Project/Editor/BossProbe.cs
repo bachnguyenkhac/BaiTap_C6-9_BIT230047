@@ -34,6 +34,7 @@ namespace DungeonAdventure.EditorTools
         private static double resumeAt;
         private static double startedAt;
         private static int failures;
+        private static readonly Dictionary<string, int> Decisions = new Dictionary<string, int>();
         private static InputSettings.EditorInputBehaviorInPlayMode oldEditorBehavior;
 
         private static GameSession Session => DataBuilder.Session;
@@ -113,7 +114,7 @@ namespace DungeonAdventure.EditorTools
             InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
             keyboard = InputSystem.AddDevice<Keyboard>("ProbeKeyboard");
 
-            foreach (Func<IEnumerable<double>> part in new Func<IEnumerable<double>>[] { EnterBossFloor, RocksHitOnce, RocksCanBeDodged, BossDiesMidCast, BackToMenu, EnterBossFloor, BowOnlyFight })
+            foreach (Func<IEnumerable<double>> part in new Func<IEnumerable<double>>[] { EnterBossFloor, RocksHitOnce, RocksCanBeDodged, SlimeCannotPushBoss, BossDiesMidCast, BackToMenu, EnterBossFloor, BowOnlyFight })
             {
                 foreach (double wait in part())
                 {
@@ -207,6 +208,29 @@ namespace DungeonAdventure.EditorTools
             }
         }
 
+        /// <summary>Slime chen vào lúc Boss đang ra chiêu: Boss mà bị xô thì vòng cảnh báo lệch khỏi chỗ gây sát thương.</summary>
+        private static IEnumerable<double> SlimeCannotPushBoss()
+        {
+            foreach (double wait in WaitForRocks()) yield return wait;
+            Vector2 before = Visible("RockWarning")[0].transform.position;
+            Vector2 boss = Boss.transform.position;
+            Vector2 behind = (boss - (Vector2)Player.transform.position).normalized;
+            EnemyController slime = UnityEngine.Object.Instantiate(ProjectAssets.Prefab<EnemyController>("Enemies/Slime"), boss + behind * 1.1f, Quaternion.identity);
+            slime.Movement.SetNavigation(One<NavigationGrid>());
+            Vector2 last = before;
+            while (Visible("RockWarning").Length > 0)
+            {
+                // Ép Slime húc thẳng vào Boss suốt lúc cảnh báo.
+                slime.Sensor.Alert();
+                slime.Movement.ApplyKnockback(-behind * 3f);
+                last = Visible("RockWarning")[0].transform.position;
+                yield return 0.01d;
+            }
+
+            UnityEngine.Object.Destroy(slime.gameObject);
+            Check(Vector2.Distance(before, last) < 0.05f, $"Slime húc vào thì vòng cảnh báo không trôi: lệch {Vector2.Distance(before, last):0.00} ô");
+        }
+
         private static IEnumerable<double> BossDiesMidCast()
         {
             foreach (double wait in WaitForRocks()) yield return wait;
@@ -238,6 +262,8 @@ namespace DungeonAdventure.EditorTools
             int potionsAtStart = Session.Profile.Inventory.CountOf(DataBuilder.HealthPotion);
             bool shotTaken = false;
             bool bowChecked = false;
+            float nextLog = Time.time + 10f;
+            Decisions.Clear();
             Time.timeScale = 2f;
             while (State == GameState.Playing && !bossHealth.IsDead && !health.IsDead && EditorApplication.timeSinceStartup < limit)
             {
@@ -264,7 +290,17 @@ namespace DungeonAdventure.EditorTools
                     Shot("boss-5-steel-bow");
                 }
 
-                Hold(ChooseBowKey(grid));
+                Key next = ChooseBowKey(grid, out string why);
+                Decisions[why] = Decisions.TryGetValue(why, out int count) ? count + 1 : 1;
+                Hold(next);
+                if (Time.time >= nextLog)
+                {
+                    nextLog = Time.time + 10f;
+                    EditorReport.Line(Report, $"  {Time.time - gameStart:0}s Boss {bossHealth.Current} tại {(Vector2)Boss.transform.position}, mình {health.Current} tại {Center}: " +
+                                              string.Join(", ", Decisions.Select(item => $"{item.Key} {item.Value}")));
+                    Decisions.Clear();
+                }
+
                 yield return 0.03d;
             }
 
@@ -275,8 +311,9 @@ namespace DungeonAdventure.EditorTools
                 $"dùng {potionsAtStart - Session.Profile.Inventory.CountOf(DataBuilder.HealthPotion)} thuốc, {Time.time - gameStart:0} giây trong game");
         }
 
-        private static Key ChooseBowKey(NavigationGrid grid)
+        private static Key ChooseBowKey(NavigationGrid grid, out string why)
         {
+            why = "né";
             Vector2 position = Center;
             if (BossDodge.TryGetDirection(Boss, grid, position, out Vector2 dodge))
             {
@@ -288,7 +325,8 @@ namespace DungeonAdventure.EditorTools
             Vector2 delta = target.Movement.Position + Vector2.up * 0.3f - position;
             bool horizontal = Mathf.Abs(delta.x) > Mathf.Abs(delta.y);
             float across = horizontal ? delta.y : delta.x;
-            float tooClose = target.Data.immuneToStagger ? 3f : 1.2f;
+            float tooClose = target.Data.immuneToStagger ? 1.6f : 1.2f;
+            why = "lùi";
             if (delta.magnitude < tooClose)
             {
                 Vector2 away = BossDodge.Cardinal(-delta);
@@ -301,17 +339,20 @@ namespace DungeonAdventure.EditorTools
                 }
             }
 
+            why = "canh hàng";
             if (Mathf.Abs(across) > 0.35f)
             {
                 return KeyFor(horizontal ? new Vector2(0f, across) : new Vector2(across, 0f));
             }
 
             Vector2 facing = BossDodge.Cardinal(delta);
+            why = "quay mặt";
             if (Vector2.Dot(Player.GetComponent<PlayerMovement>().Facing, facing) < 0.9f || delta.magnitude > 8f)
             {
                 return KeyFor(facing);
             }
 
+            why = "bắn";
             return Time.frameCount % 4 < 2 ? Key.J : Key.None;
         }
 
