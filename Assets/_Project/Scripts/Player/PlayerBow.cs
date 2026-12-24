@@ -1,6 +1,8 @@
 using System.Collections;
 using DungeonAdventure.Combat;
 using DungeonAdventure.Core;
+using DungeonAdventure.Items;
+using DungeonAdventure.SaveSystem;
 using UnityEngine;
 
 namespace DungeonAdventure.Player
@@ -16,6 +18,7 @@ namespace DungeonAdventure.Player
         private const float MuzzleDistance = 0.6f;
         private const float ArrowRadius = 0.1f;
 
+        [SerializeField] private GameSession session;
         [SerializeField] private PlayerConfig config;
         [SerializeField] private PlayerStats stats;
         [SerializeField] private ProjectilePool arrowPool;
@@ -50,6 +53,12 @@ namespace DungeonAdventure.Player
 
         private void Draw(Vector2 facing)
         {
+            EquipmentData equipped = session.Profile.Equipment.Get(EquipmentSlotType.Ranged);
+            if (equipped != null)
+            {
+                bowRenderer.sprite = equipped.Icon;
+            }
+
             Transform bow = bowRenderer.transform;
             bow.localPosition = ChestOffset + facing * HoldDistance;
             bow.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(facing.y, facing.x) * Mathf.Rad2Deg);

@@ -118,7 +118,7 @@ Chỉ số gốc nằm trong `Assets/_Project/ScriptableObjects/Player/PlayerCon
 
 - Sát thương nhận vào = `max(1, tấn công − phòng thủ)`.
 - **Kiếm**: hồi chiêu 0,45 giây, tầm với 0,85, có thời gian lấy đòn 0,08 giây, đẩy lùi 5.
-- **Cung**: hồi chiêu 0,7 giây, giương cung 0,15 giây, tầm khoảng 9 ô, không giới hạn số tên. Tên bay theo 4 hướng nhân vật đang nhìn, trúng quái đầu tiên và không xuyên tường. Sát thương tính từ tấn công gốc +6 của Cung gỗ, không hưởng +24 của Kiếm sắt.
+- **Cung**: hồi chiêu 0,7 giây, giương cung 0,15 giây, tầm khoảng 9 ô, không giới hạn số tên. Tên bay theo 4 hướng nhân vật đang nhìn, trúng quái đầu tiên và không xuyên tường. Sát thương tính từ tấn công gốc cộng chỉ số của cây cung đang mặc, không hưởng +12 của Kiếm sắt. Có đủ Kiếm sắt và Cung thép thì mỗi phát tên mạnh bằng một nhát chém, nhưng cung bắn chậm hơn nên sát thương theo thời gian bằng khoảng 64% kiếm.
 - Hai vũ khí dùng chung thời gian hồi nên đổi liên tục không giúp đánh nhanh hơn.
 - **Chém xoáy**: tốn 15 mana, hồi chiêu 4 giây, sát thương `150% tấn công` lên mọi quái trong bán kính 1,9, đẩy lùi mạnh hơn. Luôn tính theo kiếm dù đang cầm cung.
 - Sau khi trúng đòn, nhân vật có 0,6 giây bất tử ngắn để không bị trừ máu liên tục mỗi khung hình.
@@ -131,9 +131,10 @@ Chỉ số gốc nằm trong `Assets/_Project/ScriptableObjects/Player/PlayerCon
 | Thuốc hồi máu | Tiêu hao | Hồi 40 máu | Tối đa 9 |
 | Thuốc hồi mana | Tiêu hao | Hồi 25 mana | Tối đa 9 |
 | Chìa khóa | Chìa khóa | Mở một cửa khóa rồi biến mất | Tối đa 9 |
-| Kiếm sắt | Kiếm | **+24 tấn công** | 1 |
+| Kiếm sắt | Kiếm | **+12 tấn công** | 1 |
 | Cung gỗ | Cung | **+6 tấn công khi bắn**; có sẵn từ đầu game | 1 |
-| Giáp da | Giáp | **+4 phòng thủ, +40 máu tối đa, +30 máu ảo** | 1 |
+| Cung thép | Cung | **+12 tấn công khi bắn**; trong rương Giáp da ở Tầng 2 | 1 |
+| Giáp da | Giáp | **+2 phòng thủ, +40 máu tối đa, +30 máu ảo** | 1 |
 | Nhẫn sinh lực | Trang sức | **+20 máu tối đa** | 1 |
 
 - **Tự động mặc khi nhặt**: khi mở rương hoặc nhặt trang bị rơi dưới sàn, món đó được mặc ngay vào ô tương ứng; món cũ cùng ô (nếu có) tự động cất lại vào túi.
@@ -149,17 +150,25 @@ Chỉ số gốc nằm trong `Assets/_Project/ScriptableObjects/Player/PlayerCon
 | Goblin | 35 | 8 | 0 | 3,5 | 15 | 12 | Thuốc hồi máu (8%) |
 | Skeleton | 50 | 10 | 2 | 2,2 | 20 | 10 | Thuốc hồi máu (10%) |
 | Mage | 40 | 12 | 0 | 2,0 | 25 | 15 | Thuốc hồi mana (20%) |
-| Chúa Ngục (Boss) | 600 | 25 | 4 | 2,5 | 200 | 100 | – |
+| Chúa Ngục (Boss) | 900 | 30 | 4 | 2,5 | 200 | 100 | – |
+
+Bảng trên là chỉ số gốc. Quái thường mạnh dần theo tầng, vàng và kinh nghiệm giữ nguyên; Boss dùng thẳng chỉ số gốc:
+
+| Tầng | Máu quái | Sức đánh quái |
+| --- | --- | --- |
+| Tầng 1 | ×1 | ×1 |
+| Tầng 2 | ×1,4 | ×1,5 |
+| Tầng 3 (kể cả Slime do Boss gọi) | ×1,7 | ×2 |
 
 - Quái dùng máy trạng thái **Idle → Patrol → Chase → Attack → Hurt → Death**, tìm đường bằng A* trên lưới ô của từng tầng, có tầm phát hiện và tầm đánh riêng. Slime/Goblin/Skeleton đánh cận chiến, Mage bắn cầu lửa, quái rơi vàng và vật phẩm theo tỉ lệ.
-- **Boss Chúa Ngục** có 3 chiêu: đập đất diện rộng (hiện vòng cảnh báo), lao tới (hiện vạch cảnh báo) và khi **máu còn ≤ 50%** thì **nổi giận**: tăng tốc 1,2 lần, hồi chiêu nhanh hơn, gọi thêm 2 quái nhỏ và có thể bắn 12 đạn tỏa tròn. Boss miễn nhiễm hiệu ứng choáng và thanh máu Boss hiện trên HUD khi xuất hiện.
+- **Boss Chúa Ngục** có các chiêu: đập đất diện rộng (hiện vòng cảnh báo), lao tới (hiện vạch cảnh báo), **Đá rơi** (tối đa 5 vòng đỏ quanh người chơi, 0,9 giây sau đá rơi xuống; dùng nhiều hơn khi người chơi đứng xa) và khi **máu còn ≤ 50%** thì **nổi giận**: tăng tốc 1,2 lần, hồi chiêu nhanh hơn, thả đá nhiều hơn, gọi thêm 2 quái nhỏ và có thể bắn 12 đạn tỏa tròn. Boss miễn nhiễm hiệu ứng choáng và thanh máu Boss hiện trên HUD khi xuất hiện.
 
 ### Các tầng hầm ngục
 
 | Tầng | Scene | Nội dung chính |
 | --- | --- | --- |
 | Tầng 1 – Lối vào hầm ngục | `Dungeon_01` | Rương **Kiếm sắt**, rương Thuốc hồi máu ×2, chìa khóa, cửa khóa, bẫy gai, tinh thể lưu, cổng sang Tầng 2 |
-| Tầng 2 – Hành lang cạm bẫy | `Dungeon_02` | Rương **Giáp da**, rương **Nhẫn sinh lực + Thuốc hồi mana**, bàn thờ nâng cấp, 2 tinh thể lưu, bẫy gai, bẫy tên, chìa khóa, cửa khóa, cổng sang Tầng 3 |
+| Tầng 2 – Hành lang cạm bẫy | `Dungeon_02` | Rương **Giáp da + Cung thép**, rương **Nhẫn sinh lực + Thuốc hồi mana**, bàn thờ nâng cấp, 2 tinh thể lưu, bẫy gai, bẫy tên, chìa khóa, cửa khóa, cổng sang Tầng 3 |
 | Tầng 3 – Sảnh Chúa Ngục | `Dungeon_Boss` | Tinh thể lưu, rương Thuốc hồi máu ×2 + Thuốc hồi mana, Boss **Chúa Ngục**; hạ Boss để thắng |
 
 Bản đồ từng tầng được lưu dưới dạng văn bản trong `Assets/_Project/Editor/Maps/` và được `SceneBuilder` dựng thành Scene, Tilemap, Collider, quái, vật phẩm.
@@ -279,7 +288,7 @@ README.md, CREDITS.md
 | --- | --- |
 | `Core` | Các kênh sự kiện (`EventChannel`, `StringEventChannel`, `AudioClipEventChannel`, `GameStateEventChannel`…), `GameSettings`, `GameState`, `SceneNames`, `ComponentPool`, `PersistentId`, `SpriteLoop` |
 | `Player` | `PlayerProfile`, `ProgressionRules`, `StatBlock`, `PlayerStats`, `PlayerCombat`, `PlayerBow`, `WeaponSlot`, `PlayerMovement`, `PlayerSkill`, `PlayerLevel`, `PlayerMana`, `PlayerInteractor`, `InputReader`, `PlayerAnimator`, `PlayerCharacter`, `PlayerConfig` |
-| `Enemy` | `EnemyController`, `EnemyStateMachine` và các trạng thái `Idle/Patrol/Chase/Attack/Hurt/Death`, `EnemySensor`, `EnemyMovement`, `EnemyData`, `MeleeAttack`, `RangedAttack`, `BossController`, `NavigationGrid`, `GridPathfinder`, `LootDropper` |
+| `Enemy` | `EnemyController`, `EnemyStateMachine` và các trạng thái `Idle/Patrol/Chase/Attack/Hurt/Death`, `EnemySensor`, `EnemyMovement`, `EnemyData`, `MeleeAttack`, `RangedAttack`, `BossController`, `BossMoves`, `RockfallAttack`, `RockfallPattern`, `EnemyStrength`, `NavigationGrid`, `GridPathfinder`, `LootDropper` |
 | `Combat` | `Health`, `DamageCalculator`, `DamageInfo`, `MeleeHitbox`, `Projectile`, `ProjectilePool`, `EffectPool`, `DamagePopup`, `DamagePopupPool`, `HitFlash` |
 | `Items` | `ItemData`, `ConsumableData`, `EquipmentData`, `ItemDatabase`, `ItemPickup`, `Chest`, `LockedDoor`, `SavePoint`, `UpgradeAltar`, `LevelExit`, `SpikeTrap`, `ArrowTrap` |
 | `Inventory` | `Inventory`, `InventorySlot`, `EquipmentSlots`, `Wallet`, `ItemUser` |
@@ -329,15 +338,19 @@ Trong menu **Dungeon Adventure** của Unity Editor:
 | **Test → Wall collisions** | Đẩy nhân vật vào mọi mặt tường và vật cản ở cả 3 màn, cho quái lao và bắn đạn vào tường | `Logs/DungeonAdventure/walls.txt` |
 | **Test → Touch controls** | Dùng ngón tay ảo chạm thử joystick và mọi nút cảm ứng ở tỉ lệ màn hình 20:9, kiểm tra bố cục ở 20:9 và 4:3 | `Logs/DungeonAdventure/touch.txt` |
 | **Test → Weapons and potions** | Dùng bàn phím ảo thử cung, kiếm, thuốc K/L, lưu game, chơi lại và hỏi trước khi ghi đè, chụp ảnh từng tình huống | `Logs/DungeonAdventure/weapons.txt`, ảnh `weapon-*.png`, `fix-*.png` |
+| **Test → Boss fight** | Kiểm tra chiêu Đá rơi (cảnh báo, trúng, né, Boss chết giữa chiêu) rồi đánh Boss chỉ bằng cung | `Logs/DungeonAdventure/boss.txt`, ảnh `boss-*.png` |
 | **Test → Delete save file** | Xóa file lưu và bảng xếp hạng hiện tại | – |
 | **Build Windows**, **Build Android APK** | Xuất bản Windows / APK Android | `Logs/DungeonAdventure/build-*.txt` |
 | **Rebuild all content** | Dựng lại toàn bộ Prefab, dữ liệu, UI và Scene từ code | `Logs/DungeonAdventure/build-content.txt` |
 | **Rebuild player, HUD and main menu** | Chỉ dựng lại dữ liệu, nhân vật, giao diện và menu chính, không đụng tới ba màn hầm ngục | `Logs/DungeonAdventure/build-player.txt` |
+| **Rebuild boss and floors 2-3** | Dựng lại dữ liệu, Boss, Tầng 2 và Tầng 3 sau khi chỉnh độ khó | `Logs/DungeonAdventure/build-floors.txt` |
 
-**74 unit test EditMode** (`Assets/_Project/Tests/EditMode`, chạy bằng Test Runner hoặc qua bot):
+**97 unit test EditMode** (`Assets/_Project/Tests/EditMode`, chạy bằng Test Runner hoặc qua bot):
 
 - `CombatTests`: công thức sát thương, chết một lần, hồi máu tối đa, máu ảo hấp thụ sát thương trước máu thật, nạp máu ảo khi mặc giáp, di chuyển 4 hướng.
-- `ProgressionTests`: kinh nghiệm lên cấp, chỉ số theo cấp, giới hạn cấp tối đa, giá nâng cấp, trang bị thay thế món cũ, tự mặc từ túi, xếp chồng túi đồ, chỉ số với Kiếm sắt + Giáp da (+24 tấn công, +4 phòng thủ, +40 máu tối đa, +30 máu ảo), cung và kiếm không cộng sát thương cho nhau.
+- `ProgressionTests`: kinh nghiệm lên cấp, chỉ số theo cấp, giới hạn cấp tối đa, giá nâng cấp, trang bị thay thế món cũ, tự mặc từ túi, xếp chồng túi đồ, chỉ số với Kiếm sắt + Giáp da (+12 tấn công, +2 phòng thủ, +40 máu tối đa, +30 máu ảo), cung và kiếm không cộng sát thương cho nhau, Cung thép yếu hơn kiếm và thay Cung gỗ đúng cách.
+- `DungeonBalanceTests`: hệ số quái từng tầng, số nhát hạ quái và máu mất ở Tầng 2, rương Tầng 2, mã lưu không trùng.
+- `BossTests`: chỉ số Boss, tỉ lệ chọn chiêu, chỗ đá rơi và luôn có đường né ở mọi ô của tầng Boss.
 - `SaveTests`: lưu rồi đọc lại giữ nguyên tiến trình, file hỏng bị từ chối an toàn, file không tồn tại trả về thất bại, bản lưu cũ không có `runId` vẫn đọc được, `runId` được giữ nguyên sau khi lưu/đọc, bản lưu nhớ vũ khí đang chọn, chơi lại có ít nhất 50% máu.
 - `LeaderboardTests`: công thức điểm khi thắng/thua, giới hạn thưởng thời gian, đếm trang bị đang mặc, sắp xếp top 10, hòa điểm ưu tiên thắng/thời gian/ngày, ghi đè cùng `runId` chỉ khi tốt hơn, nhận diện kỷ lục mới, định dạng số/thời gian, đọc/ghi `leaderboard.json` và từ chối file hỏng/thiếu `entries`.
 - `EventChannelTests`: phát sự kiện, hủy đăng ký, không có listener không lỗi.

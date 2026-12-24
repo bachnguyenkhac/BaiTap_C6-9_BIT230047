@@ -43,6 +43,9 @@ namespace DungeonAdventure.EditorTools
         private static string sceneName;
         private static string savedState;
         private static int deaths;
+        private static int damageTaken;
+        private static int lastVitality;
+        private static float lowestHealth;
         private static bool gameOverTested;
         private static bool reloadTested;
         private static bool waitingForReload;
@@ -211,6 +214,13 @@ namespace DungeonAdventure.EditorTools
 
         private static void EnterScene(string active)
         {
+            if (lastVitality > 0)
+            {
+                Log($"Độ khó {sceneName}: mất {damageTaken} máu, thấp nhất còn {lowestHealth:P0}");
+            }
+
+            damageTaken = lastVitality = 0;
+            lowestHealth = 1f;
             sceneName = active;
             sceneStartedAt = EditorApplication.timeSinceStartup;
             stuckSince = EditorApplication.timeSinceStartup;
@@ -339,6 +349,8 @@ namespace DungeonAdventure.EditorTools
                         return;
                     }
 
+                    Log($"Độ khó {sceneName}: mất {damageTaken} máu, thấp nhất còn {lowestHealth:P0}");
+                    lastVitality = 0;
                     Log($"PASS Victory level={session.Profile.Level} gold={session.Profile.Wallet.Gold} time={session.Profile.PlayTime:0}s");
                     Press("MenuButton");
                     Wait(2d);
@@ -369,6 +381,11 @@ namespace DungeonAdventure.EditorTools
                 return;
             }
 
+            int vitality = health.Current + health.Shield;
+            damageTaken += Mathf.Max(0, lastVitality - vitality);
+            lastVitality = vitality;
+            lowestHealth = Mathf.Min(lowestHealth, (float)health.Current / health.Max);
+
             if (waitingForReload)
             {
                 // Đồng hồ chơi chạy tiếp ngay khi vào màn nên không đưa vào so sánh.
@@ -396,8 +413,9 @@ namespace DungeonAdventure.EditorTools
                 return;
             }
 
-            if (DodgeBoss(position))
+            if (BossDodge.TryGetDirection(All<BossController>().FirstOrDefault(), grid, position, out Vector2 dodge))
             {
+                stick = dodge;
                 return;
             }
 
@@ -550,37 +568,6 @@ namespace DungeonAdventure.EditorTools
             MoveTo(grid, position, enemy.Movement.Position);
         }
 
-        private static bool DodgeBoss(Vector2 position)
-        {
-            BossController boss = All<BossController>().FirstOrDefault();
-            if (boss == null || !boss.IsBusy)
-            {
-                return false;
-            }
-
-            SpriteRenderer circle = boss.transform.Find("CircleWarning").GetComponent<SpriteRenderer>();
-            SpriteRenderer line = boss.transform.Find("LineWarning").GetComponent<SpriteRenderer>();
-            if (circle.enabled && Vector2.Distance(circle.transform.position, position) < circle.bounds.extents.x + 0.4f)
-            {
-                Vector2 away = position - (Vector2)circle.transform.position;
-                stick = Cardinal(away);
-                return true;
-            }
-
-            if (line.enabled)
-            {
-                Vector2 side = line.transform.up;
-                float offset = Vector2.Dot(position - (Vector2)line.transform.position, side);
-                if (Mathf.Abs(offset) < 1.5f)
-                {
-                    stick = Cardinal(side * (offset >= 0f ? 1f : -1f));
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
         private static void EquipFromInventory()
         {
             InventorySlotView slot = All<InventorySlotView>().FirstOrDefault(view => view.name.StartsWith("Slot") && view.Item is EquipmentData data && session.Profile.Equipment.Get(data.Slot) == null);
@@ -666,7 +653,7 @@ namespace DungeonAdventure.EditorTools
                 delta = horizontal ? new Vector2(delta.x, 0f) : new Vector2(0f, delta.y);
             }
 
-            stick = Cardinal(delta);
+            stick = BossDodge.Cardinal(delta);
             return true;
         }
 
@@ -709,11 +696,6 @@ namespace DungeonAdventure.EditorTools
         }
 
         private static bool Usable(Component item) => !Unreachable.Contains(item.name);
-
-        private static Vector2 Cardinal(Vector2 value)
-        {
-            return Mathf.Abs(value.x) > Mathf.Abs(value.y) ? new Vector2(Mathf.Sign(value.x), 0f) : new Vector2(0f, Mathf.Sign(value.y));
-        }
 
         private static void Wait(double seconds, bool keepButton = false)
         {

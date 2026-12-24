@@ -50,7 +50,7 @@ MonoBehaviour:
   m_Light2DProvider:
     rid: -2
   m_SelectionSources:
-    rid: 8202860875106746457
+    rid: 8202860875106746469
   m_FalloffIntensity: 0.5
   m_Color: {r: 1, g: 0.9, b: 0.75, a: 1}
   m_Intensity: 0.55
@@ -96,7 +96,7 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 8202860875106746457
+    - rid: 8202860875106746469
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_SelectedHashCode: 3
@@ -336,6 +336,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0f1453a1f701c1b4d8c8e54ab8bac9f9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DungeonAdventure.Runtime::DungeonAdventure.Player.PlayerBow
+  session: {fileID: 11400000, guid: 7c171513198310448859eef31a463d5d, type: 2}
   config: {fileID: 11400000, guid: 9e01cf8d21f83994a8d8b4cd150519e5, type: 2}
   stats: {fileID: 1617126933137031619}
   arrowPool: {fileID: 11400000, guid: e75bd8087c2a87a4783dda6e6b081dff, type: 2}
