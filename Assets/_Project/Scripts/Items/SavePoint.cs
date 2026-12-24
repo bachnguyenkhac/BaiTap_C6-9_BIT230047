@@ -13,7 +13,6 @@ namespace DungeonAdventure.Items
         [SerializeField] private Sprite activeSprite;
         [SerializeField] private Transform spawnPoint;
         [SerializeField] private GameEventChannel saveRequested;
-        [SerializeField] private StringEventChannel toastRequested;
         [SerializeField] private AudioClipEventChannel sfxRequested;
         [SerializeField] private AudioClip saveClip;
 
@@ -36,7 +35,6 @@ namespace DungeonAdventure.Items
             spriteRenderer.sprite = activeSprite;
             saveRequested.Raise();
             sfxRequested.RaiseIfSet(saveClip);
-            toastRequested.Raise("Đã lưu game");
         }
     }
 }

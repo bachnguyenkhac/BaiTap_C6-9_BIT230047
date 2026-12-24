@@ -166,7 +166,7 @@ namespace DungeonAdventure.EditorTools
             Inspector.Set(crystal.gameObject.AddComponent<SavePoint>(), "session", DataBuilder.Session,
                 "persistentId", crystal.gameObject.AddComponent<PersistentId>(), "spriteRenderer", crystal,
                 "activeSprite", Sprite("Environment/SaveCrystal_1"), "spawnPoint", spawn,
-                "saveRequested", Event<GameEventChannel>("SaveRequested"), "toastRequested", Toast,
+                "saveRequested", Event<GameEventChannel>("SaveRequested"),
                 "sfxRequested", SfxChannel, "saveClip", Sfx("Save"));
             SavePrefab(crystal.gameObject, "Items/SavePoint");
 

@@ -127,5 +127,15 @@ namespace DungeonAdventure.Tests
             session.Restore(data);
             Assert.AreEqual(WeaponSlot.Melee, session.Profile.SelectedWeapon);
         }
+
+        [TestCase(5, 50)]
+        [TestCase(80, 80)]
+        public void Retry_GivesAtLeastHalfHealth(int saved, int expected)
+        {
+            session.StartNew();
+            session.Profile.Health = saved;
+            session.EnsureMinimumHealth(0.5f);
+            Assert.AreEqual(expected, session.Profile.Health);
+        }
     }
 }

@@ -36,6 +36,8 @@ namespace DungeonAdventure.EditorTools
         private static int failures;
         private static int shots;
         private static int swings;
+        private static int savedHealth;
+        private static readonly List<string> Toasts = new List<string>();
         private static InputSettings.EditorInputBehaviorInPlayMode oldEditorBehavior;
 
         private static GameSession Session => DataBuilder.Session;
@@ -97,6 +99,7 @@ namespace DungeonAdventure.EditorTools
             EditorReport.Line(Report, result);
             EditorApplication.update -= Tick;
             ProjectAssets.Event<AudioClipEventChannel>("SfxRequested").Raised -= CountSound;
+            ProjectAssets.Event<StringEventChannel>("ToastRequested").Raised -= Toasts.Add;
             if (keyboard != null)
             {
                 InputSystem.RemoveDevice(keyboard);
@@ -122,6 +125,7 @@ namespace DungeonAdventure.EditorTools
             InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
             keyboard = InputSystem.AddDevice<Keyboard>("ProbeKeyboard");
             ProjectAssets.Event<AudioClipEventChannel>("SfxRequested").Raised += CountSound;
+            ProjectAssets.Event<StringEventChannel>("ToastRequested").Raised += Toasts.Add;
 
             while (State != GameState.MainMenu)
             {
@@ -135,9 +139,11 @@ namespace DungeonAdventure.EditorTools
                 yield return 0.2d;
             }
 
+            Check(true, "không có bản lưu: Chơi mới vào game ngay");
+
             // Đợi thông báo tên tầng biến mất để không che ảnh.
             yield return 2.5d;
-            foreach (Func<IEnumerable<double>> part in new Func<IEnumerable<double>>[] { FourDirections, Damage, Walls, SwitchingMidShot, HudAndPotions, DeathMidShot })
+            foreach (Func<IEnumerable<double>> part in new Func<IEnumerable<double>>[] { FourDirections, Damage, Walls, SwitchingMidShot, HudAndPotions, SavingAndPrompt, DeathMidShot, RetryAndConfirm })
             {
                 foreach (double wait in part())
                 {
@@ -360,6 +366,40 @@ namespace DungeonAdventure.EditorTools
             }
         }
 
+        private static IEnumerable<double> SavingAndPrompt()
+        {
+            // Rút máu xuống thấp để bản lưu ở đây dùng tiếp cho phần "Chơi lại" và "Tiếp tục".
+            yield return 1.2d;
+            var health = Player.GetComponent<Health>();
+            health.TakeDamage(new DamageInfo(health.Current - 8, Player.transform.position));
+            yield return 0.3d;
+            savedHealth = health.Current;
+
+            SavePoint crystal = One<SavePoint>();
+            Toasts.Clear();
+            using (new FileStream(SaveFileGuard.SavePath, FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                crystal.Interact();
+            }
+
+            Check(Toasts.SequenceEqual(new[] { "Không lưu được game" }), $"lưu thất bại chỉ báo lỗi: {string.Join(" | ", Toasts)}");
+            Toasts.Clear();
+            Place(Player.GetComponent<Rigidbody2D>(), crystal.SpawnPosition);
+            yield return 0.5d;
+            Check(IsPromptVisible(), "đứng cạnh tinh thể thì hiện gợi ý");
+            crystal.Interact();
+            Check(Toasts.SequenceEqual(new[] { "Đã lưu game" }), $"lưu bằng tinh thể báo đúng một lần: {string.Join(" | ", Toasts)}");
+
+            Click("PauseButton");
+            yield return 0.3d;
+            Check(State == GameState.Paused && !IsPromptVisible(), "tạm dừng thì ẩn gợi ý");
+            Shot("fix-2-pause");
+            yield return 0.3d;
+            Click("ResumeButton");
+            yield return 0.3d;
+            Check(State == GameState.Playing && IsPromptVisible(), "chơi tiếp thì hiện lại gợi ý");
+        }
+
         private static IEnumerable<double> DeathMidShot()
         {
             Time.timeScale = SlowMotion;
@@ -379,6 +419,49 @@ namespace DungeonAdventure.EditorTools
             Check(State == GameState.GameOver, $"gục trước rồi Boss mới chết thì vẫn là thua (trạng thái {State})");
         }
 
+        private static IEnumerable<double> RetryAndConfirm()
+        {
+            Click("RetryButton");
+
+            // Ra menu ngay khi màn vừa mở, lúc màn hình còn đang sáng dần: từng làm game kẹt màn đen.
+            foreach (double wait in Until(() => State == GameState.Playing, 8d)) yield return wait;
+            Check(Session.Profile.Health == 50, $"bản lưu còn {savedHealth} máu, chơi lại sau khi gục được {Session.Profile.Health}");
+
+            // Lưu lại lúc ít máu rồi ra menu: "Tiếp tục" không được tặng thêm máu.
+            Session.Profile.Health = savedHealth;
+            ProjectAssets.Event<GameEventChannel>("SaveRequested").Raise();
+            foreach (double wait in OpenMenu()) yield return wait;
+
+            string before = File.ReadAllText(SaveFileGuard.SavePath);
+            Click("NewGameButton");
+            yield return 0.5d;
+            Check(State == GameState.MainMenu && HasButton("ConfirmNewGameButton") && File.ReadAllText(SaveFileGuard.SavePath) == before,
+                "đang có bản lưu: Chơi mới phải hỏi lại, bản lưu còn nguyên");
+            Shot("fix-1-confirm");
+            yield return 0.3d;
+            Click("CancelNewGameButton");
+            yield return 0.2d;
+            Check(State == GameState.MainMenu && !HasButton("ConfirmNewGameButton"), "bấm Hủy thì đóng bảng");
+
+            Click("ContinueButton");
+            foreach (double wait in Until(() => State == GameState.Playing, 8d)) yield return wait;
+            Check(Session.Profile.Health == savedHealth, $"Tiếp tục từ menu giữ nguyên {Session.Profile.Health} máu");
+
+            foreach (double wait in OpenMenu()) yield return wait;
+            Click("NewGameButton");
+            yield return 0.2d;
+            Click("ConfirmNewGameButton");
+            foreach (double wait in Until(() => State == GameState.Playing, 8d)) yield return wait;
+            Check(State == GameState.Playing && Session.Profile.Health == 100, "xác nhận thì bắt đầu lượt mới");
+        }
+
+        private static IEnumerable<double> OpenMenu()
+        {
+            ProjectAssets.Event<GameEventChannel>("MainMenuRequested").Raise();
+            foreach (double wait in Until(() => State == GameState.MainMenu, 8d)) yield return wait;
+            yield return 0.3d;
+        }
+
         // ---------- Công cụ ----------
 
         private static void Check(bool passed, string what)
@@ -393,6 +476,10 @@ namespace DungeonAdventure.EditorTools
             Transform mark = One<HudView>().transform.Find(slot + "/Selection");
             return mark != null && mark.gameObject.activeInHierarchy;
         }
+
+        private static bool IsPromptVisible() => One<HudView>().transform.Find("Prompt").gameObject.activeInHierarchy;
+
+        private static bool HasButton(string name) => UnityEngine.Object.FindObjectsByType<Button>().Any(button => button.name == name);
 
         private static int Potions(ItemData potion) => Session.Profile.Inventory.CountOf(potion);
 
@@ -409,10 +496,10 @@ namespace DungeonAdventure.EditorTools
             yield return 0.05d;
         }
 
-        /// <summary>Chờ tới khi đúng điều kiện, tối đa 3 giây; phần kiểm tra phía sau sẽ báo nếu không đạt.</summary>
-        private static IEnumerable<double> Until(Func<bool> condition)
+        /// <summary>Chờ tới khi đúng điều kiện, tối đa vài giây; phần kiểm tra phía sau sẽ báo nếu không đạt.</summary>
+        private static IEnumerable<double> Until(Func<bool> condition, double seconds = 3d)
         {
-            double limit = EditorApplication.timeSinceStartup + 3d;
+            double limit = EditorApplication.timeSinceStartup + seconds;
             while (!condition() && EditorApplication.timeSinceStartup < limit)
             {
                 yield return 0.01d;

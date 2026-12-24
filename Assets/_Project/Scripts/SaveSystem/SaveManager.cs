@@ -23,29 +23,38 @@ namespace DungeonAdventure.SaveSystem
 
         private void OnEnable()
         {
-            saveRequested.Raised += Save;
+            saveRequested.Raised += SaveAndNotify;
         }
 
         private void OnDisable()
         {
-            saveRequested.Raised -= Save;
+            saveRequested.Raised -= SaveAndNotify;
         }
 
-        public void Save()
+        private void SaveAndNotify()
+        {
+            if (Save())
+            {
+                toastRequested.Raise("Đã lưu game");
+            }
+        }
+
+        /// <summary>Lưu im lặng, chỉ báo khi thất bại.</summary>
+        public bool Save()
         {
             if (!session.IsActive)
             {
-                return;
+                return false;
             }
 
             if (storage.TryWrite(session.Capture()))
             {
                 session.HasSave = true;
+                return true;
             }
-            else
-            {
-                toastRequested.Raise("Không lưu được game");
-            }
+
+            toastRequested.Raise("Không lưu được game");
+            return false;
         }
 
         public bool TryLoad()

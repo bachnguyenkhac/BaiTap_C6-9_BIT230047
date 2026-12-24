@@ -59,7 +59,7 @@ namespace DungeonAdventure.Managers
         private IEnumerator LoadRoutine(string sceneName, Action onLoaded)
         {
             IsLoading = true;
-            yield return Fade(1f);
+            yield return FadeOut();
 
             if (!string.IsNullOrEmpty(CurrentScene))
             {
@@ -76,19 +76,32 @@ namespace DungeonAdventure.Managers
             CurrentScene = sceneName;
             IsLoading = false;
             onLoaded?.Invoke();
-            yield return Fade(0f);
+            yield return FadeIn();
         }
 
-        private IEnumerator Fade(float target)
+        /// <summary>Sáng dần. Nhường ngay nếu có yêu cầu chuyển Scene mới, nếu không hai bên kéo ngược nhau và kẹt màn đen.</summary>
+        private IEnumerator FadeIn()
         {
-            fader.gameObject.SetActive(true);
-            while (!Mathf.Approximately(fader.alpha, target))
+            while (!IsLoading && fader.alpha > 0f)
             {
-                fader.alpha = Mathf.MoveTowards(fader.alpha, target, Time.unscaledDeltaTime / FadeSeconds);
+                fader.alpha = Mathf.MoveTowards(fader.alpha, 0f, Time.unscaledDeltaTime / FadeSeconds);
                 yield return null;
             }
 
-            fader.gameObject.SetActive(target > 0f);
+            if (!IsLoading)
+            {
+                fader.gameObject.SetActive(false);
+            }
+        }
+
+        private IEnumerator FadeOut()
+        {
+            fader.gameObject.SetActive(true);
+            while (fader.alpha < 1f)
+            {
+                fader.alpha = Mathf.MoveTowards(fader.alpha, 1f, Time.unscaledDeltaTime / FadeSeconds);
+                yield return null;
+            }
         }
     }
 }

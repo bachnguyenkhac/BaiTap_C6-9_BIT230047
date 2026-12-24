@@ -19,7 +19,7 @@ namespace DungeonAdventure.Player
     {
         public const int InventoryCapacity = 20;
 
-        public int health;
+        private int health;
         private int shield;
         private int mana;
         private WeaponSlot selectedWeapon;

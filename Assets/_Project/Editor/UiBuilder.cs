@@ -72,7 +72,7 @@ namespace DungeonAdventure.EditorTools
                 "Chưa có kỷ lục", 38f, Gold, TextAlignmentOptions.MidlineRight, true);
 
             var size = new Vector2(460f, 96f);
-            UiFactory.Button("NewGameButton", root, Center, "Chơi mới", new Vector2(0f, 112f), size).Raises("NewGameRequested");
+            Button newGame = UiFactory.Button("NewGameButton", root, Center, "Chơi mới", new Vector2(0f, 112f), size);
             Button resume = UiFactory.Button("ContinueButton", root, Center, "Tiếp tục", new Vector2(0f, 4f), size).Raises("ContinueRequested");
             Button leaderboard = UiFactory.Button("LeaderboardButton", root, Center, "Bảng xếp hạng", new Vector2(0f, -104f), size);
             Button settings = UiFactory.Button("SettingsButton", root, Center, "Cài đặt", new Vector2(0f, -212f), size);
@@ -84,11 +84,25 @@ namespace DungeonAdventure.EditorTools
             settingsPanel.SetActive(false);
             GameObject leaderboardPanel = BuildLeaderboard(root);
             leaderboardPanel.SetActive(false);
+            GameObject confirmPanel = BuildConfirmNewGame(root, out Button cancelNewGame);
+            confirmPanel.SetActive(false);
             Inspector.Set(canvas.gameObject.AddComponent<MainMenuView>(), "session", DataBuilder.Session,
                 "leaderboard", DataBuilder.Leaderboard, "highscoreLabel", highscore,
                 "stateChanged", Event<GameStateEventChannel>("GameStateChanged"), "continueButton", resume,
                 "settingsButton", settings, "leaderboardButton", leaderboard,
-                "settingsPanel", settingsPanel, "leaderboardPanel", leaderboardPanel);
+                "settingsPanel", settingsPanel, "leaderboardPanel", leaderboardPanel,
+                "newGameRequested", Event<GameEventChannel>("NewGameRequested"), "newGameButton", newGame,
+                "confirmNewGamePanel", confirmPanel, "cancelNewGameButton", cancelNewGame);
+        }
+
+        private static GameObject BuildConfirmNewGame(Transform parent, out Button cancel)
+        {
+            RectTransform window = Window("ConfirmNewGamePanel", parent, new Vector2(860f, 420f), "Chơi mới?", out GameObject root);
+            Text(Rect("Note", window, Center, new Vector2(0f, 10f), new Vector2(740f, 110f)), "Bản lưu hiện tại sẽ bị ghi đè\nvà không lấy lại được.", 34f, Parchment);
+            var size = new Vector2(300f, 92f);
+            UiFactory.Button("ConfirmNewGameButton", window, Bottom, "Chơi mới", new Vector2(-170f, 48f), size).Raises("NewGameRequested");
+            cancel = UiFactory.Button("CancelNewGameButton", window, Bottom, "Hủy", new Vector2(170f, 48f), size);
+            return root;
         }
 
         private static GameObject BuildLeaderboard(Transform parent)
@@ -185,7 +199,7 @@ namespace DungeonAdventure.EditorTools
                 "healthPotion", DataBuilder.HealthPotion, "manaPotion", DataBuilder.ManaPotion, "keyItem", DataBuilder.Key,
                 "highscoreLabel", highscore,
                 "skillUsed", Event<FloatEventChannel>("SkillUsed"), "bossHealthChanged", Event<FloatEventChannel>("BossHealthChanged"),
-                "promptChanged", Event<StringEventChannel>("PromptChanged"),
+                "promptChanged", Event<StringEventChannel>("PromptChanged"), "stateChanged", Event<GameStateEventChannel>("GameStateChanged"),
                 "healthFill", health, "healthLabel", healthLabel, "shieldBar", shieldBar, "shieldFill", shield, "shieldLabel", shieldLabel,
                 "manaFill", mana, "manaLabel", manaLabel, "experienceFill", experience,
                 "levelLabel", level, "goldLabel", gold, "keyLabel", key, "healthPotionLabel", healthPotion, "manaPotionLabel", manaPotion,
@@ -307,10 +321,10 @@ namespace DungeonAdventure.EditorTools
             RectTransform window = Window("UpgradePanel", parent, new Vector2(980f, 640f), "Bàn thờ nâng cấp", out GameObject root);
             TMP_Text stats = Text(Rect("Stats", window, Top, new Vector2(0f, -130f), new Vector2(880f, 50f)), "", 32f, Parchment);
             TMP_Text cost = Text(Rect("Cost", window, Top, new Vector2(0f, -190f), new Vector2(880f, 50f)), "", 32f, Gold);
-            var size = new Vector2(270f, 150f);
-            Button health = UiFactory.Button("HealthButton", window, Center, "+10 máu", new Vector2(-300f, -20f), size);
+            var size = new Vector2(290f, 150f);
+            Button health = UiFactory.Button("HealthButton", window, Center, "+10 máu", new Vector2(-305f, -20f), size);
             Button attack = UiFactory.Button("AttackButton", window, Center, "+2 tấn công", new Vector2(0f, -20f), size);
-            Button defense = UiFactory.Button("DefenseButton", window, Center, "+1 phòng thủ", new Vector2(300f, -20f), size);
+            Button defense = UiFactory.Button("DefenseButton", window, Center, "+1 phòng thủ", new Vector2(305f, -20f), size);
             UiFactory.Button("CloseButton", window, Bottom, "Đóng", new Vector2(0f, 46f), new Vector2(300f, 86f)).Raises("ResumeRequested");
             Inspector.Set(root.AddComponent<UpgradeView>(), "session", DataBuilder.Session, "healthButton", health, "attackButton", attack,
                 "defenseButton", defense, "costLabel", cost, "statsLabel", stats,

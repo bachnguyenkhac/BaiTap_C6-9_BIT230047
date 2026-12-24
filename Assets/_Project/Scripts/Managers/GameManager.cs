@@ -15,6 +15,7 @@ namespace DungeonAdventure.Managers
     {
         private const float GameOverDelay = 1.3f;
         private const float VictoryDelay = 2.2f;
+        private const float RetryHealthRatio = 0.5f;
 
         [Header("Thành phần")]
         [SerializeField] private SceneLoader sceneLoader;
@@ -121,6 +122,12 @@ namespace DungeonAdventure.Managers
         {
             if (!sceneLoader.IsLoading && saveManager.TryLoad())
             {
+                // Bản lưu lúc gần chết mà hồi sinh y nguyên thì dễ kẹt, nên chơi lại được hồi bớt máu.
+                if (State == GameState.GameOver)
+                {
+                    session.EnsureMinimumHealth(RetryHealthRatio);
+                }
+
                 OpenLevel(session.Profile.SceneName);
             }
         }

@@ -161,6 +161,12 @@ namespace DungeonAdventure.SaveSystem
             profile.Mana = Mathf.Clamp(data.mana, 0, stats.MaxMana);
         }
 
+        /// <summary>Bảo đảm còn ít nhất một phần máu, để chơi lại từ bản lưu lúc gần chết không bị kẹt.</summary>
+        public void EnsureMinimumHealth(float ratio)
+        {
+            profile.Health = Mathf.Max(profile.Health, Mathf.CeilToInt(Stats.MaxHealth * ratio));
+        }
+
         private void EquipStartingItems()
         {
             foreach (EquipmentData item in startingEquipment)

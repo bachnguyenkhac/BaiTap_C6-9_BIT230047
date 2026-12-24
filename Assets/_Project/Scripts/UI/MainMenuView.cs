@@ -13,21 +13,29 @@ namespace DungeonAdventure.UI
         [SerializeField] private GameSession session;
         [SerializeField] private LeaderboardService leaderboard;
         [SerializeField] private GameStateEventChannel stateChanged;
+        [SerializeField] private GameEventChannel newGameRequested;
+        [SerializeField] private Button newGameButton;
         [SerializeField] private Button continueButton;
         [SerializeField] private Button settingsButton;
         [SerializeField] private Button leaderboardButton;
         [SerializeField] private TMP_Text highscoreLabel;
         [SerializeField] private GameObject settingsPanel;
         [SerializeField] private GameObject leaderboardPanel;
+        [Tooltip("Hỏi lại trước khi ghi đè bản lưu.")]
+        [SerializeField] private GameObject confirmNewGamePanel;
+        [SerializeField] private Button cancelNewGameButton;
 
         private void OnEnable()
         {
             stateChanged.Raised += OnStateChanged;
+            newGameButton.onClick.AddListener(StartNewGame);
+            cancelNewGameButton.onClick.AddListener(CloseConfirm);
             settingsButton.onClick.AddListener(OpenSettings);
             leaderboardButton.onClick.AddListener(OpenLeaderboard);
             leaderboard.Changed += RefreshHighscore;
             settingsPanel.SetActive(false);
             leaderboardPanel.SetActive(false);
+            confirmNewGamePanel.SetActive(false);
             Refresh();
             RefreshHighscore();
         }
@@ -35,6 +43,8 @@ namespace DungeonAdventure.UI
         private void OnDisable()
         {
             stateChanged.Raised -= OnStateChanged;
+            newGameButton.onClick.RemoveListener(StartNewGame);
+            cancelNewGameButton.onClick.RemoveListener(CloseConfirm);
             settingsButton.onClick.RemoveListener(OpenSettings);
             leaderboardButton.onClick.RemoveListener(OpenLeaderboard);
             leaderboard.Changed -= RefreshHighscore;
@@ -53,6 +63,23 @@ namespace DungeonAdventure.UI
             highscoreLabel.text = best == null
                 ? "Chưa có kỷ lục"
                 : $"Kỷ lục: {best.FormattedScore}  ·  {best.playerName}";
+        }
+
+        private void StartNewGame()
+        {
+            if (session.HasSave)
+            {
+                confirmNewGamePanel.SetActive(true);
+            }
+            else
+            {
+                newGameRequested.Raise();
+            }
+        }
+
+        private void CloseConfirm()
+        {
+            confirmNewGamePanel.SetActive(false);
         }
 
         private void OpenSettings()

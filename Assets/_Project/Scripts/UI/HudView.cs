@@ -23,6 +23,7 @@ namespace DungeonAdventure.UI
         [SerializeField] private FloatEventChannel skillUsed;
         [SerializeField] private FloatEventChannel bossHealthChanged;
         [SerializeField] private StringEventChannel promptChanged;
+        [SerializeField] private GameStateEventChannel stateChanged;
 
         [Header("Chỉ số")]
         [SerializeField] private Image healthFill;
@@ -57,6 +58,8 @@ namespace DungeonAdventure.UI
         [SerializeField] private TMP_Text promptLabel;
 
         private PlayerProfile profile;
+        private string prompt = string.Empty;
+        private bool isPlaying = true;
         private bool isDirty;
         private float cooldownDuration;
         private float cooldownEndsAt;
@@ -68,6 +71,7 @@ namespace DungeonAdventure.UI
             skillUsed.Raised += StartCooldown;
             bossHealthChanged.Raised += ShowBossHealth;
             promptChanged.Raised += ShowPrompt;
+            stateChanged.Raised += OnStateChanged;
             leaderboard.Changed += RefreshHighscore;
             RefreshHighscore();
             isDirty = true;
@@ -79,6 +83,7 @@ namespace DungeonAdventure.UI
             skillUsed.Raised -= StartCooldown;
             bossHealthChanged.Raised -= ShowBossHealth;
             promptChanged.Raised -= ShowPrompt;
+            stateChanged.Raised -= OnStateChanged;
             leaderboard.Changed -= RefreshHighscore;
         }
 
@@ -172,9 +177,22 @@ namespace DungeonAdventure.UI
             bossFill.fillAmount = Mathf.Clamp01(ratio);
         }
 
-        private void ShowPrompt(string prompt)
+        private void ShowPrompt(string text)
         {
-            promptBox.SetActive(!string.IsNullOrEmpty(prompt));
+            prompt = text;
+            RedrawPrompt();
+        }
+
+        private void OnStateChanged(GameState state)
+        {
+            isPlaying = state == GameState.Playing;
+            RedrawPrompt();
+        }
+
+        private void RedrawPrompt()
+        {
+            // Đang mở bảng thì không bấm được, để gợi ý lại chỉ gây rối.
+            promptBox.SetActive(isPlaying && !string.IsNullOrEmpty(prompt));
             promptLabel.text = Application.isMobilePlatform ? prompt : $"[E] {prompt}";
         }
     }
